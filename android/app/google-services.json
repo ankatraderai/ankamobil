@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "496672710883",
+    "project_id": "kuricrypto-19c8e",
+    "storage_bucket": "kuricrypto-19c8e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496672710883:android:fad3d8f3d2d3bb55aee5d6",
+        "android_client_info": {
+          "package_name": "com.wankar.kuricrypto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDV0JpWRyEap7PJ4tJHMwSDjzeO3FSElrM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

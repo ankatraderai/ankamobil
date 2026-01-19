@@ -1,0 +1,81 @@
+name: kuri_crypto
+description: Aplicación de trading de criptomonedas con funcionalidades avanzadas de análisis y gestión de portafolio.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Localization
+  flutter_localizations:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.4.9
+  riverpod_annotation: ^2.3.3
+
+  # Network & API
+  dio: ^5.4.0
+  web_socket_channel: ^2.4.0
+
+  # Local Storage
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.2.2
+
+  # Charts & Visualizations
+  fl_chart: ^0.65.0
+
+  # UI Components
+  flutter_slidable: ^3.0.1
+  shimmer: ^3.0.0
+
+  # Utilities
+  intl: ^0.20.2
+  timeago: ^3.6.0
+  logger: ^2.0.2+1
+  collection: ^1.18.0
+
+  # Firebase & Push Notifications
+  firebase_core: ^2.24.2
+  firebase_messaging: ^14.7.9
+
+  # Authentication
+  google_sign_in: ^6.3.0
+  
+  # Phone number input
+  intl_phone_number_input: ^0.7.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^3.0.0
+  riverpod_generator: ^2.3.9
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.7
+  test: ^1.24.0
+  mockito: ^5.4.4
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  # Assets
+  # assets:
+  #   - assets/images/
+  #   - assets/icons/
+
+  # Fonts
+  # fonts:
+  #   - family: Roboto
+  #     fonts:
+  #       - asset: fonts/Roboto-Regular.ttf
+  #       - asset: fonts/Roboto-Bold.ttf
+  #         weight: 700
