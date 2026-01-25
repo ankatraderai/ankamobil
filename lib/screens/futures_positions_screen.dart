@@ -6,6 +6,8 @@ import '../models/futures_position.dart';
 import '../models/websocket_event.dart';
 import '../providers/futures_provider.dart';
 import '../providers/websocket_provider.dart';
+import '../providers/services_provider.dart';
+import '../widgets/funding_rate_widget.dart';
 
 /// Futures Positions Screen
 ///
@@ -32,33 +34,12 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _setupWebSocketListeners();
-    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
-  }
-
-  void _setupWebSocketListeners() {
-    // Listen to position updates via WebSocket
-    ref.listen(positionUpdatesStreamProvider, (previous, next) {
-      next.whenData((positionUpdate) {
-        // Refresh positions when we get position updates
-        ref.invalidate(futuresPositionsProvider(exchange: _selectedExchange));
-      });
-    });
-
-    // Listen to trade execution updates
-    ref.listen(tradeExecutionStreamProvider, (previous, next) {
-      next.whenData((tradeUpdate) {
-        // Refresh positions when trades are executed
-        ref.invalidate(futuresPositionsProvider(exchange: _selectedExchange));
-      });
-    });
   }
 
   Future<void> _onRefresh() async {
@@ -285,9 +266,24 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
     // Watch WebSocket connection status
     final wsConnectionStatus = ref.watch(websocketConnectionStateProvider);
 
+    // Setup WebSocket listeners in build method (Riverpod requirement)
+    ref.listen(positionUpdatesStreamProvider, (previous, next) {
+      next.whenData((positionUpdate) {
+        // Refresh positions when we get position updates
+        ref.invalidate(futuresPositionsProvider(exchange: _selectedExchange));
+      });
+    });
+
+    ref.listen(tradeExecutionStreamProvider, (previous, next) {
+      next.whenData((tradeUpdate) {
+        // Refresh positions when trades are executed
+        ref.invalidate(futuresPositionsProvider(exchange: _selectedExchange));
+      });
+    });
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Futures Trading'),
+        title: const Text('XFutures Trading'),
         actions: [
           // WebSocket connection indicator
           Container(
@@ -350,6 +346,16 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
                     _buildSummaryCard(Theme.of(context), response, losingCount,
                         profitableCount),
                     const SizedBox(height: 16),
+                    // Funding Rate Widget (NEW - Task 19.1)
+                    if (response.positions.isNotEmpty) ...[
+                      FundingRateWidget(
+                        exchange: _selectedExchange,
+                        pair: response.positions.first.symbol,
+                        compact: false,
+                        showAlertButton: true,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     ...response.positions.map((position) =>
                         _buildPositionCard(Theme.of(context), position)),
                   ],
@@ -586,19 +592,46 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
 
   Widget _buildPositionSizeCalculator() {
     final theme = Theme.of(context);
+    final positionsAsync =
+        ref.watch(futuresPositionsProvider(exchange: _selectedExchange));
+
+    // Get first position data if available, otherwise use defaults
+    final firstPosition = positionsAsync.whenOrNull(
+      data: (response) =>
+          response.positions.isNotEmpty ? response.positions.first : null,
+    );
+
+    final accountBalanceController = TextEditingController(
+        text: firstPosition?.margin.toString() ?? '10000');
+    final riskPercentController = TextEditingController(text: '2');
+    final entryPriceController = TextEditingController(
+        text: firstPosition?.entryPrice.toString() ?? '50000');
+    final stopLossController = TextEditingController(
+        text: firstPosition != null
+            ? (firstPosition.entryPrice * 0.98).toStringAsFixed(0)
+            : '49000');
+    final leverageController =
+        TextEditingController(text: firstPosition?.leverage.toString() ?? '10');
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Position Size Calculator',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Icon(Icons.calculate, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  'Position Size Calculator',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             Text(
               'Calculate optimal position size based on risk tolerance',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -607,16 +640,18 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Implement position size calculator
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Position size calculator coming soon'),
-                  ),
-                );
-              },
+              onPressed: () => _showPositionSizeCalculatorDialog(
+                accountBalanceController,
+                riskPercentController,
+                entryPriceController,
+                stopLossController,
+                leverageController,
+              ),
               icon: const Icon(Icons.calculate),
               label: const Text('Open Calculator'),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
             ),
           ],
         ),
@@ -626,19 +661,41 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
 
   Widget _buildLiquidationCalculator() {
     final theme = Theme.of(context);
+    final positionsAsync =
+        ref.watch(futuresPositionsProvider(exchange: _selectedExchange));
+
+    // Get first position data if available, otherwise use defaults
+    final firstPosition = positionsAsync.whenOrNull(
+      data: (response) =>
+          response.positions.isNotEmpty ? response.positions.first : null,
+    );
+
+    final entryPriceController = TextEditingController(
+        text: firstPosition?.entryPrice.toString() ?? '50000');
+    final positionSizeController =
+        TextEditingController(text: firstPosition?.size.toString() ?? '0.1');
+    final leverageController =
+        TextEditingController(text: firstPosition?.leverage.toString() ?? '10');
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Liquidation Price Calculator',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Icon(Icons.security, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  'Liquidation Price Calculator',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             Text(
               'Calculate liquidation price for different leverage levels',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -647,16 +704,16 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Implement liquidation calculator
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Liquidation calculator coming soon'),
-                  ),
-                );
-              },
+              onPressed: () => _showLiquidationCalculatorDialog(
+                entryPriceController,
+                positionSizeController,
+                leverageController,
+              ),
               icon: const Icon(Icons.security),
               label: const Text('Open Calculator'),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
             ),
           ],
         ),
@@ -666,19 +723,42 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
 
   Widget _buildFundingRateCalculator() {
     final theme = Theme.of(context);
+    final positionsAsync =
+        ref.watch(futuresPositionsProvider(exchange: _selectedExchange));
+
+    // Get first position data if available, otherwise use defaults
+    final firstPosition = positionsAsync.whenOrNull(
+      data: (response) =>
+          response.positions.isNotEmpty ? response.positions.first : null,
+    );
+
+    final positionSizeController =
+        TextEditingController(text: firstPosition?.size.toString() ?? '0.5');
+    final positionValueController = TextEditingController(
+        text: firstPosition != null
+            ? (firstPosition.size * firstPosition.currentPrice)
+                .toStringAsFixed(0)
+            : '25000');
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Funding Rate Calculator',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Icon(Icons.schedule, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  'Funding Rate Calculator',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             Text(
               'Calculate funding costs/earnings for your positions',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -687,16 +767,15 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Implement funding rate calculator
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Funding rate calculator coming soon'),
-                  ),
-                );
-              },
+              onPressed: () => _showFundingRateCalculatorDialog(
+                positionSizeController,
+                positionValueController,
+              ),
               icon: const Icon(Icons.schedule),
               label: const Text('Open Calculator'),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
             ),
           ],
         ),
@@ -1237,6 +1316,612 @@ class _FuturesPositionsScreenState extends ConsumerState<FuturesPositionsScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Calculator Dialog Methods (added to _FuturesPositionsScreenState)
+// ============================================================================
+
+extension _FuturesPositionsScreenStateCalculators
+    on _FuturesPositionsScreenState {
+  void _showPositionSizeCalculatorDialog(
+    TextEditingController accountBalanceController,
+    TextEditingController riskPercentController,
+    TextEditingController entryPriceController,
+    TextEditingController stopLossController,
+    TextEditingController leverageController,
+  ) {
+    // Get current position symbol if available
+    final positionsAsync =
+        ref.read(futuresPositionsProvider(exchange: _selectedExchange));
+    final symbol = positionsAsync.whenOrNull(
+          data: (response) => response.positions.isNotEmpty
+              ? response.positions.first.symbol
+              : null,
+        ) ??
+        'BTC-USDT';
+
+    showDialog(
+      context: context,
+      builder: (context) => _PositionSizeCalculatorDialog(
+        accountBalanceController: accountBalanceController,
+        riskPercentController: riskPercentController,
+        entryPriceController: entryPriceController,
+        stopLossController: stopLossController,
+        leverageController: leverageController,
+        exchange: _selectedExchange,
+        symbol: symbol,
+      ),
+    );
+  }
+
+  void _showLiquidationCalculatorDialog(
+    TextEditingController entryPriceController,
+    TextEditingController positionSizeController,
+    TextEditingController leverageController,
+  ) {
+    // Get current position data if available
+    final positionsAsync =
+        ref.read(futuresPositionsProvider(exchange: _selectedExchange));
+    final firstPosition = positionsAsync.whenOrNull(
+      data: (response) =>
+          response.positions.isNotEmpty ? response.positions.first : null,
+    );
+    final symbol = firstPosition?.symbol ?? 'BTC-USDT';
+    final side = firstPosition?.side ?? 'long';
+
+    showDialog(
+      context: context,
+      builder: (context) => _LiquidationCalculatorDialog(
+        entryPriceController: entryPriceController,
+        positionSizeController: positionSizeController,
+        leverageController: leverageController,
+        exchange: _selectedExchange,
+        symbol: symbol,
+        initialSide: side,
+      ),
+    );
+  }
+
+  void _showFundingRateCalculatorDialog(
+    TextEditingController positionSizeController,
+    TextEditingController positionValueController,
+  ) {
+    // Get current position data if available
+    final positionsAsync =
+        ref.read(futuresPositionsProvider(exchange: _selectedExchange));
+    final firstPosition = positionsAsync.whenOrNull(
+      data: (response) =>
+          response.positions.isNotEmpty ? response.positions.first : null,
+    );
+    final symbol = firstPosition?.symbol ?? 'BTC-USDT';
+    final side = firstPosition?.side ?? 'long';
+
+    showDialog(
+      context: context,
+      builder: (context) => _FundingRateCalculatorDialog(
+        positionSizeController: positionSizeController,
+        positionValueController: positionValueController,
+        exchange: _selectedExchange,
+        symbol: symbol,
+        initialSide: side,
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Position Size Calculator Dialog
+// ============================================================================
+
+class _PositionSizeCalculatorDialog extends ConsumerStatefulWidget {
+  final TextEditingController accountBalanceController;
+  final TextEditingController riskPercentController;
+  final TextEditingController entryPriceController;
+  final TextEditingController stopLossController;
+  final TextEditingController leverageController;
+  final String exchange;
+  final String symbol;
+
+  const _PositionSizeCalculatorDialog({
+    required this.accountBalanceController,
+    required this.riskPercentController,
+    required this.entryPriceController,
+    required this.stopLossController,
+    required this.leverageController,
+    required this.exchange,
+    required this.symbol,
+  });
+
+  @override
+  ConsumerState<_PositionSizeCalculatorDialog> createState() =>
+      _PositionSizeCalculatorDialogState();
+}
+
+class _PositionSizeCalculatorDialogState
+    extends ConsumerState<_PositionSizeCalculatorDialog> {
+  Map<String, dynamic>? _result;
+  bool _isCalculating = false;
+  String? _error;
+
+  Future<void> _calculate() async {
+    setState(() {
+      _isCalculating = true;
+      _error = null;
+    });
+
+    try {
+      final mcpService = ref.read(mcpServiceProvider);
+      final result = await mcpService.calculatePositionSize(
+        accountBalance: double.parse(widget.accountBalanceController.text),
+        riskPercent: double.parse(widget.riskPercentController.text),
+        entryPrice: double.parse(widget.entryPriceController.text),
+        stopLoss: double.parse(widget.stopLossController.text),
+        leverage: int.parse(widget.leverageController.text),
+        exchange: widget.exchange,
+        pair: widget.symbol, // Use actual position symbol
+      );
+
+      setState(() {
+        _result = result;
+        _isCalculating = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isCalculating = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Text('Position Size Calculator'),
+          const Spacer(),
+          Chip(
+            label: Text(widget.symbol),
+            backgroundColor: theme.colorScheme.primaryContainer,
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: widget.accountBalanceController,
+              decoration:
+                  const InputDecoration(labelText: 'Account Balance (\$)'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.riskPercentController,
+              decoration: const InputDecoration(labelText: 'Risk (%)'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.entryPriceController,
+              decoration: const InputDecoration(labelText: 'Entry Price (\$)'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.stopLossController,
+              decoration: const InputDecoration(labelText: 'Stop Loss (\$)'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.leverageController,
+              decoration: const InputDecoration(labelText: 'Leverage (x)'),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 16),
+            if (_isCalculating)
+              const CircularProgressIndicator()
+            else if (_error != null)
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error))
+            else if (_result != null) ...[
+              const Divider(),
+              _buildResultItem('Position Size', '${_result!['position_size']}'),
+              _buildResultItem(
+                  'Position Value', '\$${_result!['position_value_usd']}'),
+              _buildResultItem(
+                  'Margin Required', '\$${_result!['margin_required']}'),
+              _buildResultItem(
+                  'Risk Amount', '\$${_result!['risk_amount_usd']}'),
+              if (_result!['warnings'] != null &&
+                  (_result!['warnings'] as List).isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('⚠️ Warnings:',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      ...(_result!['warnings'] as List)
+                          .map((w) => Text('• $w')),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          onPressed: _isCalculating ? null : _calculate,
+          child: const Text('Calculate'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResultItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Liquidation Calculator Dialog
+// ============================================================================
+
+class _LiquidationCalculatorDialog extends ConsumerStatefulWidget {
+  final TextEditingController entryPriceController;
+  final TextEditingController positionSizeController;
+  final TextEditingController leverageController;
+  final String exchange;
+  final String symbol;
+  final String initialSide;
+
+  const _LiquidationCalculatorDialog({
+    required this.entryPriceController,
+    required this.positionSizeController,
+    required this.leverageController,
+    required this.exchange,
+    required this.symbol,
+    required this.initialSide,
+  });
+
+  @override
+  ConsumerState<_LiquidationCalculatorDialog> createState() =>
+      _LiquidationCalculatorDialogState();
+}
+
+class _LiquidationCalculatorDialogState
+    extends ConsumerState<_LiquidationCalculatorDialog> {
+  Map<String, dynamic>? _result;
+  bool _isCalculating = false;
+  String? _error;
+  late String _side;
+
+  @override
+  void initState() {
+    super.initState();
+    _side = widget.initialSide; // Use actual position side
+  }
+
+  Future<void> _calculate() async {
+    setState(() {
+      _isCalculating = true;
+      _error = null;
+    });
+
+    try {
+      final mcpService = ref.read(mcpServiceProvider);
+      final result = await mcpService.calculateLiquidationPrice(
+        entryPrice: double.parse(widget.entryPriceController.text),
+        positionSize: double.parse(widget.positionSizeController.text),
+        leverage: int.parse(widget.leverageController.text),
+        side: _side,
+        exchange: widget.exchange,
+        pair: widget.symbol, // Use actual position symbol
+      );
+
+      setState(() {
+        _result = result;
+        _isCalculating = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isCalculating = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Text('Liquidation Calculator'),
+          const Spacer(),
+          Chip(
+            label: Text(widget.symbol),
+            backgroundColor: theme.colorScheme.primaryContainer,
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: widget.entryPriceController,
+              decoration: const InputDecoration(labelText: 'Entry Price (\$)'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.positionSizeController,
+              decoration: const InputDecoration(labelText: 'Position Size'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.leverageController,
+              decoration: const InputDecoration(labelText: 'Leverage (x)'),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'long', label: Text('LONG')),
+                ButtonSegment(value: 'short', label: Text('SHORT')),
+              ],
+              selected: {_side},
+              onSelectionChanged: (Set<String> newSelection) {
+                setState(() {
+                  _side = newSelection.first;
+                });
+              },
+            ),
+            const SizedBox(height: 16),
+            if (_isCalculating)
+              const CircularProgressIndicator()
+            else if (_error != null)
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error))
+            else if (_result != null) ...[
+              const Divider(),
+              _buildResultItem('Liquidation Price',
+                  '\$${_result!['liquidation_price'].toStringAsFixed(2)}'),
+              _buildResultItem('Distance',
+                  '${_result!['distance_percentage'].toStringAsFixed(2)}%'),
+              _buildResultItem('Risk Level',
+                  _result!['risk_level'].toString().toUpperCase()),
+              if (_result!['warnings'] != null &&
+                  (_result!['warnings'] as List).isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('⚠️ Warnings:',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      ...(_result!['warnings'] as List).map((w) =>
+                          Text('• $w', style: const TextStyle(fontSize: 12))),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          onPressed: _isCalculating ? null : _calculate,
+          child: const Text('Calculate'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResultItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Funding Rate Calculator Dialog
+// ============================================================================
+
+class _FundingRateCalculatorDialog extends ConsumerStatefulWidget {
+  final TextEditingController positionSizeController;
+  final TextEditingController positionValueController;
+  final String exchange;
+  final String symbol;
+  final String initialSide;
+
+  const _FundingRateCalculatorDialog({
+    required this.positionSizeController,
+    required this.positionValueController,
+    required this.exchange,
+    required this.symbol,
+    required this.initialSide,
+  });
+
+  @override
+  ConsumerState<_FundingRateCalculatorDialog> createState() =>
+      _FundingRateCalculatorDialogState();
+}
+
+class _FundingRateCalculatorDialogState
+    extends ConsumerState<_FundingRateCalculatorDialog> {
+  Map<String, dynamic>? _result;
+  bool _isCalculating = false;
+  String? _error;
+  late String _side;
+
+  @override
+  void initState() {
+    super.initState();
+    _side = widget.initialSide; // Use actual position side
+  }
+
+  Future<void> _calculate() async {
+    setState(() {
+      _isCalculating = true;
+      _error = null;
+    });
+
+    try {
+      final mcpService = ref.read(mcpServiceProvider);
+      final result = await mcpService.calculateFundingCosts(
+        exchange: widget.exchange,
+        pair: widget.symbol, // Use actual position symbol
+        positionSize: double.parse(widget.positionSizeController.text),
+        positionValueUsd: double.parse(widget.positionValueController.text),
+        side: _side,
+      );
+
+      setState(() {
+        _result = result;
+        _isCalculating = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isCalculating = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Text('Funding Rate Calculator'),
+          const Spacer(),
+          Chip(
+            label: Text(widget.symbol),
+            backgroundColor: theme.colorScheme.primaryContainer,
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: widget.positionSizeController,
+              decoration: const InputDecoration(labelText: 'Position Size'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: widget.positionValueController,
+              decoration:
+                  const InputDecoration(labelText: 'Position Value (\$)'),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'long', label: Text('LONG')),
+                ButtonSegment(value: 'short', label: Text('SHORT')),
+              ],
+              selected: {_side},
+              onSelectionChanged: (Set<String> newSelection) {
+                setState(() {
+                  _side = newSelection.first;
+                });
+              },
+            ),
+            const SizedBox(height: 16),
+            if (_isCalculating)
+              const CircularProgressIndicator()
+            else if (_error != null)
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error))
+            else if (_result != null) ...[
+              const Divider(),
+              _buildResultItem('Current Rate',
+                  '${(_result!['current_funding_rate_percentage'] * 100).toStringAsFixed(4)}%'),
+              _buildResultItem(
+                  'Next Funding', _result!['time_until_next_funding']),
+              _buildResultItem('Single Period',
+                  '\$${_result!['single_period_cost']['amount_usd'].toStringAsFixed(2)}'),
+              const SizedBox(height: 8),
+              const Text('Projections:',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              _buildResultItem('Daily',
+                  '\$${_result!['projections']['daily']['total_cost_usd'].toStringAsFixed(2)}'),
+              _buildResultItem('Weekly',
+                  '\$${_result!['projections']['weekly']['total_cost_usd'].toStringAsFixed(2)}'),
+              _buildResultItem('Monthly',
+                  '\$${_result!['projections']['monthly']['total_cost_usd'].toStringAsFixed(2)}'),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          onPressed: _isCalculating ? null : _calculate,
+          child: const Text('Calculate'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResultItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ],
       ),
     );
   }
