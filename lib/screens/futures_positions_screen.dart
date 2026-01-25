@@ -1344,16 +1344,27 @@ extension _FuturesPositionsScreenStateCalculators
         ) ??
         'BTC-USDT';
 
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (context) => _PositionSizeCalculatorDialog(
-        accountBalanceController: accountBalanceController,
-        riskPercentController: riskPercentController,
-        entryPriceController: entryPriceController,
-        stopLossController: stopLossController,
-        leverageController: leverageController,
-        exchange: _selectedExchange,
-        symbol: symbol,
+      isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: _PositionSizeCalculatorDialog(
+          accountBalanceController: accountBalanceController,
+          riskPercentController: riskPercentController,
+          entryPriceController: entryPriceController,
+          stopLossController: stopLossController,
+          leverageController: leverageController,
+          exchange: _selectedExchange,
+          symbol: symbol,
+        ),
       ),
     );
   }
@@ -1373,15 +1384,26 @@ extension _FuturesPositionsScreenStateCalculators
     final symbol = firstPosition?.symbol ?? 'BTC-USDT';
     final side = firstPosition?.side ?? 'long';
 
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (context) => _LiquidationCalculatorDialog(
-        entryPriceController: entryPriceController,
-        positionSizeController: positionSizeController,
-        leverageController: leverageController,
-        exchange: _selectedExchange,
-        symbol: symbol,
-        initialSide: side,
+      isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: _LiquidationCalculatorDialog(
+          entryPriceController: entryPriceController,
+          positionSizeController: positionSizeController,
+          leverageController: leverageController,
+          exchange: _selectedExchange,
+          symbol: symbol,
+          initialSide: side,
+        ),
       ),
     );
   }
@@ -1400,14 +1422,25 @@ extension _FuturesPositionsScreenStateCalculators
     final symbol = firstPosition?.symbol ?? 'BTC-USDT';
     final side = firstPosition?.side ?? 'long';
 
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (context) => _FundingRateCalculatorDialog(
-        positionSizeController: positionSizeController,
-        positionValueController: positionValueController,
-        exchange: _selectedExchange,
-        symbol: symbol,
-        initialSide: side,
+      isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: _FundingRateCalculatorDialog(
+          positionSizeController: positionSizeController,
+          positionValueController: positionValueController,
+          exchange: _selectedExchange,
+          symbol: symbol,
+          initialSide: side,
+        ),
       ),
     );
   }
