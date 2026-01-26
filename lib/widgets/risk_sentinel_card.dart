@@ -167,7 +167,9 @@ class RiskSentinelCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
-                value: maxExposure > 0 ? (totalExposure / maxExposure).clamp(0.0, 1.0) : 0.0,
+                value: maxExposure > 0
+                    ? (totalExposure / maxExposure).clamp(0.0, 1.0)
+                    : 0.0,
                 minHeight: 10,
                 backgroundColor: colorScheme.surfaceContainerHighest,
                 valueColor: AlwaysStoppedAnimation<Color>(

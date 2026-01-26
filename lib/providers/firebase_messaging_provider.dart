@@ -4,7 +4,8 @@ import '../models/push_notification.dart';
 import '../services/firebase_messaging_service.dart';
 
 /// Provider del servicio de Firebase Messaging
-final firebaseMessagingServiceProvider = Provider<FirebaseMessagingService>((ref) {
+final firebaseMessagingServiceProvider =
+    Provider<FirebaseMessagingService>((ref) {
   return FirebaseMessagingService();
 });
 
@@ -23,12 +24,12 @@ final fcmInitializationProvider = FutureProvider<bool>((ref) async {
 /// Provider del token FCM actual
 final fcmTokenProvider = StreamProvider<String?>((ref) {
   final service = ref.watch(firebaseMessagingServiceProvider);
-  
+
   // Devolver el token actual si existe
   if (service.currentToken != null) {
     return Stream.value(service.currentToken);
   }
-  
+
   // Escuchar cambios de token
   return service.onTokenRefresh;
 });
@@ -83,7 +84,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   /// Agrega una nueva notificación
   void addNotification(PushNotification notification) {
     _allNotifications.insert(0, notification);
-    
+
     // Limitar a las últimas 100 notificaciones
     if (_allNotifications.length > 100) {
       _allNotifications.removeLast();
@@ -97,7 +98,8 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   void markAsRead(String notificationId) {
     final index = _allNotifications.indexWhere((n) => n.id == notificationId);
     if (index != -1) {
-      _allNotifications[index] = _allNotifications[index].copyWith(isRead: true);
+      _allNotifications[index] =
+          _allNotifications[index].copyWith(isRead: true);
       _updateState();
       _logger.d('Notificación marcada como leída: $notificationId');
     }
@@ -159,16 +161,17 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
 }
 
 /// Provider del notifier de notificaciones
-final notificationsProvider = StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {
+final notificationsProvider =
+    StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {
   final notifier = NotificationsNotifier(Logger());
-  
+
   // Escuchar el stream de notificaciones
   ref.listen(notificationsStreamProvider, (previous, next) {
     next.whenData((notification) {
       notifier.addNotification(notification);
     });
   });
-  
+
   return notifier;
 });
 
@@ -216,7 +219,8 @@ class SubscribedTopicsNotifier extends StateNotifier<Set<String>> {
 }
 
 /// Provider de topics suscritos
-final subscribedTopicsProvider = StateNotifierProvider<SubscribedTopicsNotifier, Set<String>>((ref) {
+final subscribedTopicsProvider =
+    StateNotifierProvider<SubscribedTopicsNotifier, Set<String>>((ref) {
   final service = ref.watch(firebaseMessagingServiceProvider);
   return SubscribedTopicsNotifier(service);
 });

@@ -285,7 +285,9 @@ class DrawdownStatus extends _$DrawdownStatus {
   /// Check if any drawdown level is critical
   bool isAnyCritical() {
     final info = state;
-    return info.isDailyCritical || info.isWeeklyCritical || info.isMonthlyCritical;
+    return info.isDailyCritical ||
+        info.isWeeklyCritical ||
+        info.isMonthlyCritical;
   }
 }
 

@@ -60,7 +60,8 @@ class TradingPair {
         lastPrice: _parseDouble(json['last_price'] ?? json['lastPrice']),
         volume24h: _parseDouble(json['volume_24h'] ?? json['volume24h']),
         exposure: _parseDouble(json['exposure']),
-        openPositions: _parseInt(json['open_positions'] ?? json['openPositions']),
+        openPositions:
+            _parseInt(json['open_positions'] ?? json['openPositions']),
         enabled: json['enabled'] == null ? true : json['enabled'] as bool,
         addedAt: _parseDateTime(json['added_at'] ?? json['addedAt']),
       );

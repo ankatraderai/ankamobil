@@ -159,13 +159,13 @@ class SystemStatus {
     if (identical(this, other)) return true;
 
     return other is SystemStatus &&
-      other.running == running &&
-      other.uptime == uptime &&
-      other.pairsCount == pairsCount &&
-      other.activeStrategies == activeStrategies &&
-      other.healthStatus == healthStatus &&
-      _listEquals(other.errors, errors) &&
-      other.timestamp == timestamp;
+        other.running == running &&
+        other.uptime == uptime &&
+        other.pairsCount == pairsCount &&
+        other.activeStrategies == activeStrategies &&
+        other.healthStatus == healthStatus &&
+        _listEquals(other.errors, errors) &&
+        other.timestamp == timestamp;
   }
 
   @override

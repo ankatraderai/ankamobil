@@ -23,7 +23,7 @@
 ///     .toList();
 ///
 /// for (var candle in candles) {
-///   print('${candle.timestamp}: ${candle.close}');
+///   // Log candle data: '${candle.timestamp}: ${candle.close}'
 /// }
 /// ```
 class MCPCandle {

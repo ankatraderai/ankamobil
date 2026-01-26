@@ -90,7 +90,7 @@ Future<MarketsResponse> markets(
 /// Example:
 /// ```dart
 /// final allMarkets = ref.watch(allMarketsProvider(exchange: 'kucoin'));
-/// print('Total pairs: ${allMarkets.value?.totalCount}');
+/// // Log: 'Total pairs: ${allMarkets.value?.totalCount}'
 /// ```
 @riverpod
 Future<MarketsResponse> allMarkets(

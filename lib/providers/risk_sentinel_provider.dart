@@ -3,6 +3,7 @@ import 'dart:async';
 import '../models/risk_state.dart';
 import '../models/websocket_event.dart';
 import 'services_provider.dart';
+import '../utils/logging_service.dart';
 
 part 'risk_sentinel_provider.g.dart';
 
@@ -87,7 +88,7 @@ class RiskSentinel extends _$RiskSentinel {
       },
       onError: (error) {
         // Log error but don't crash
-        print('Error in kill switch subscription: $error');
+        LoggingService.error('Error in kill switch subscription', error: error);
       },
     );
   }
@@ -123,7 +124,7 @@ class RiskSentinel extends _$RiskSentinel {
       state = AsyncValue.data(newState);
     } catch (e) {
       // Don't update state on refresh error to keep showing last good data
-      print('Error refreshing risk state: $e');
+      LoggingService.error('Error refreshing risk state', error: e);
     }
   }
 

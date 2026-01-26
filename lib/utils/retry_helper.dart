@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'error_handler.dart';
+import 'error_utils.dart';
 
 /// Simple retry helper with exponential backoff
 class RetryHelper {

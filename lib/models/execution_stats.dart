@@ -164,10 +164,12 @@ class ExecutionHistoryEntry {
             : DateTime.now(),
         strategy: json['strategy']?.toString(),
         error: json['error']?.toString(),
-        slippage: json['slippage'] != null ? _parseDouble(json['slippage']) : null,
+        slippage:
+            json['slippage'] != null ? _parseDouble(json['slippage']) : null,
       );
     } catch (e) {
-      throw FormatException('Failed to parse ExecutionHistoryEntry from JSON: $e');
+      throw FormatException(
+          'Failed to parse ExecutionHistoryEntry from JSON: $e');
     }
   }
 
@@ -437,7 +439,8 @@ class ExecutionPerformance {
         slippageBySymbol: _parseMap(json['slippage_by_symbol']),
       );
     } catch (e) {
-      throw FormatException('Failed to parse ExecutionPerformance from JSON: $e');
+      throw FormatException(
+          'Failed to parse ExecutionPerformance from JSON: $e');
     }
   }
 
@@ -522,7 +525,8 @@ class MetricsExportResult {
         error: json['error']?.toString(),
       );
     } catch (e) {
-      throw FormatException('Failed to parse MetricsExportResult from JSON: $e');
+      throw FormatException(
+          'Failed to parse MetricsExportResult from JSON: $e');
     }
   }
 

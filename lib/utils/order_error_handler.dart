@@ -1,4 +1,3 @@
-
 /// Sistema de manejo de errores de órdenes según la documentación del backend.
 ///
 /// Este handler es CRÍTICO para evitar duplicación de órdenes en caso de
@@ -80,7 +79,8 @@ class OrderErrorHandler {
       (p) =>
           p.symbol == params['pair'] &&
           p.side == params['side'] &&
-          p.openTime.isAfter(DateTime.now().subtract(const Duration(seconds: 10))),
+          p.openTime
+              .isAfter(DateTime.now().subtract(const Duration(seconds: 10))),
     );
 
     if (matchingPosition != null) {

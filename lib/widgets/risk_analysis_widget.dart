@@ -37,9 +37,12 @@ class _RiskAnalysisWidgetState extends ConsumerState<RiskAnalysisWidget> {
     try {
       final mcpService = ref.read(mcpServiceProvider);
 
-      // Load risk state and exposure data in parallel
+      // Load risk metrics and exposure data in parallel
       final futures = [
-        mcpService.callTool(toolName: 'get_risk_state', arguments: {}),
+        mcpService.callTool(
+          toolName: 'get_portfolio_risk_metrics',
+          arguments: {'exchange': 'kucoin'},
+        ),
         mcpService.callTool(toolName: 'get_exposure', arguments: {}),
       ];
 

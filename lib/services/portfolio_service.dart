@@ -3,15 +3,37 @@ import 'package:kuri_crypto/models/rebalancing_plan.dart';
 import '../models/models.dart';
 import '../config/api_config.dart';
 import 'api_exception.dart';
+import 'mcp_service.dart';
+import '../utils/logging_service.dart';
 
 /// Service for portfolio management operations
 class PortfolioService {
   final Dio _dio;
+  final MCPService? _mcpService;
 
-  PortfolioService(this._dio);
+  PortfolioService(this._dio, {MCPService? mcpService})
+      : _mcpService = mcpService;
 
   /// Get complete portfolio with all assets
   Future<Portfolio> getPortfolio() async {
+    // Use MCP service if available
+    if (_mcpService != null) {
+      try {
+        final result = await _mcpService!.callTool(
+          toolName: 'get_portfolio',
+          arguments: {'exchange': 'kucoin'},
+        );
+
+        // Transform MCP response to Portfolio model
+        return _transformMCPPortfolio(result);
+      } catch (e) {
+        // Fall back to REST API if MCP fails
+        LoggingService.warning(
+            'MCP portfolio fetch failed, falling back to REST: $e');
+      }
+    }
+
+    // Fallback to REST API
     try {
       final response = await _dio.get(
         '${ApiConfig.gatewayBaseUrl}/portfolio',
@@ -21,6 +43,52 @@ class PortfolioService {
     } on DioException catch (e) {
       throw _handleError(e);
     }
+  }
+
+  /// Transform MCP response to Portfolio model
+  Portfolio _transformMCPPortfolio(Map<String, dynamic> mcpData) {
+    final holdings = mcpData['holdings'] as Map<String, dynamic>? ?? {};
+    final totalValue = (mcpData['total_value_usd'] as num?)?.toDouble() ?? 0.0;
+    final pnl = (mcpData['pnl'] as num?)?.toDouble() ?? 0.0;
+
+    // Convert holdings to assets
+    final assets = <Asset>[];
+
+    holdings.forEach((symbol, data) {
+      if (data is Map<String, dynamic>) {
+        final amount = (data['amount'] as num?)?.toDouble() ?? 0.0;
+        final valueUsd = (data['value_usd'] as num?)?.toDouble() ?? 0.0;
+        final avgPrice = (data['avg_price'] as num?)?.toDouble() ?? 0.0;
+
+        // Skip if amount is zero or negligible
+        if (amount > 0.0000001) {
+          final currentPrice =
+              (avgPrice > 0 ? avgPrice : (amount > 0 ? valueUsd / amount : 0.0))
+                  .toDouble();
+          final allocation =
+              totalValue > 0 ? (valueUsd / totalValue) * 100 : 0.0;
+
+          assets.add(Asset(
+            symbol: symbol,
+            quantity: amount,
+            currentPrice: currentPrice,
+            value: valueUsd,
+            allocation: allocation,
+            exchange: 'kucoin',
+            averageBuyPrice: avgPrice > 0 ? avgPrice : null,
+          ));
+        }
+      }
+    });
+
+    return Portfolio(
+      id: 'mcp-portfolio',
+      totalValue: totalValue,
+      change24h: 0.0, // MCP doesn't provide this yet
+      totalPnl: pnl,
+      assets: assets,
+      lastUpdated: DateTime.now(),
+    );
   }
 
   /// Get all assets in portfolio

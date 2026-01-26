@@ -79,11 +79,12 @@ class KuriCryptoApp extends ConsumerWidget {
     // Inicializar integración de notificaciones
     ref.watch(notificationIntegrationProvider);
 
-    // Escuchar el token FCM solo en logs (para desarrollo/debug)
+    // Escuchar el token FCM (sin exponer token en logs)
     ref.listen(fcmTokenProvider, (previous, next) {
       next.whenData((token) {
         if (token != null) {
-          debugPrint('🔥 FCM Token: $token');
+          // Token recibido y procesado internamente
+          // No exponer token en logs por seguridad
         }
       });
     });

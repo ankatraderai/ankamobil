@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../utils/error_handler.dart';
+import '../utils/error_utils.dart';
 
 /// Collection of error widgets for consistent error display
 class ErrorWidgets {

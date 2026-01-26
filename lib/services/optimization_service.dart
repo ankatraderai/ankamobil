@@ -107,7 +107,8 @@ class OptimizationService {
   ///   print('Parameters: ${result.bestParameters!.getFormattedParameters()}');
   /// }
   /// ```
-  Future<OptimizationResult> getOptimizationResults(String optimizationId) async {
+  Future<OptimizationResult> getOptimizationResults(
+      String optimizationId) async {
     try {
       developer.log(
         'Fetching optimization results for ID: $optimizationId',
@@ -157,7 +158,8 @@ class OptimizationService {
   ///   print('${opt.strategyName} on ${opt.symbol}: ${opt.status}');
   /// }
   /// ```
-  Future<List<OptimizationSummary>> getOptimizationHistory({int limit = 50}) async {
+  Future<List<OptimizationSummary>> getOptimizationHistory(
+      {int limit = 50}) async {
     try {
       developer.log(
         'Fetching optimization history...',
@@ -404,7 +406,8 @@ class OptimizationService {
   /// ```dart
   /// final ranges = await optimizationService.getDefaultParameterRanges('rsi_scalping');
   /// ```
-  Future<List<ParameterRange>> getDefaultParameterRanges(String strategyName) async {
+  Future<List<ParameterRange>> getDefaultParameterRanges(
+      String strategyName) async {
     try {
       developer.log(
         'Fetching default parameter ranges for: $strategyName',

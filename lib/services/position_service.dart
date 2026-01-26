@@ -36,7 +36,8 @@ class PositionService {
       if (response['success'] == true && response['data'] != null) {
         final List<dynamic> data = response['data'];
         final positions = data.map((json) => Position.fromJson(json)).toList();
-        developer.log('Retrieved ${positions.length} positions', name: 'PositionService');
+        developer.log('Retrieved ${positions.length} positions',
+            name: 'PositionService');
         return positions;
       }
 
@@ -45,7 +46,8 @@ class PositionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting positions: $e', name: 'PositionService', error: e);
+      developer.log('Error getting positions: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -88,7 +90,8 @@ class PositionService {
       if (response['success'] == true && response['data'] != null) {
         final List<dynamic> data = response['data'];
         final positions = data.map((json) => Position.fromJson(json)).toList();
-        developer.log('Retrieved ${positions.length} historical positions', name: 'PositionService');
+        developer.log('Retrieved ${positions.length} historical positions',
+            name: 'PositionService');
         return positions;
       }
 
@@ -97,7 +100,8 @@ class PositionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting position history: $e', name: 'PositionService', error: e);
+      developer.log('Error getting position history: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -133,7 +137,8 @@ class PositionService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error closing position: $e', name: 'PositionService', error: e);
+      developer.log('Error closing position: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -157,13 +162,16 @@ class PositionService {
   ///   takeProfit: 0.08800,
   /// );
   /// ```
-  Future<bool> updateSlTp(String id, {double? stopLoss, double? takeProfit}) async {
+  Future<bool> updateSlTp(String id,
+      {double? stopLoss, double? takeProfit}) async {
     if (stopLoss == null && takeProfit == null) {
-      throw ArgumentError('At least one parameter (stopLoss or takeProfit) must be provided');
+      throw ArgumentError(
+          'At least one parameter (stopLoss or takeProfit) must be provided');
     }
 
     try {
-      developer.log('Updating SL/TP for position: $id', name: 'PositionService');
+      developer.log('Updating SL/TP for position: $id',
+          name: 'PositionService');
 
       final data = <String, dynamic>{};
       if (stopLoss != null) data['stop_loss'] = stopLoss;
@@ -184,7 +192,8 @@ class PositionService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error updating SL/TP: $e', name: 'PositionService', error: e);
+      developer.log('Error updating SL/TP: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -205,7 +214,8 @@ class PositionService {
   /// ```
   Future<double> moveToBreakeven(String id) async {
     try {
-      developer.log('Moving position to breakeven: $id', name: 'PositionService');
+      developer.log('Moving position to breakeven: $id',
+          name: 'PositionService');
 
       final response = await _apiClient.post<Map<String, dynamic>>(
         '$_basePath/$id/breakeven',
@@ -213,7 +223,8 @@ class PositionService {
 
       if (response['success'] == true) {
         final newStopLoss = (response['new_stop_loss'] ?? 0).toDouble();
-        developer.log('Position moved to breakeven, new SL: $newStopLoss', name: 'PositionService');
+        developer.log('Position moved to breakeven, new SL: $newStopLoss',
+            name: 'PositionService');
         return newStopLoss;
       }
 
@@ -222,7 +233,8 @@ class PositionService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error moving to breakeven: $e', name: 'PositionService', error: e);
+      developer.log('Error moving to breakeven: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -241,7 +253,8 @@ class PositionService {
   /// ```
   Future<bool> enableTrailingStop(String id, double distancePercent) async {
     try {
-      developer.log('Enabling trailing stop for position: $id', name: 'PositionService');
+      developer.log('Enabling trailing stop for position: $id',
+          name: 'PositionService');
 
       final response = await _apiClient.post<Map<String, dynamic>>(
         '$_basePath/$id/trailing-stop',
@@ -251,7 +264,8 @@ class PositionService {
       );
 
       if (response['success'] == true) {
-        developer.log('Trailing stop enabled successfully', name: 'PositionService');
+        developer.log('Trailing stop enabled successfully',
+            name: 'PositionService');
         return true;
       }
 
@@ -260,7 +274,8 @@ class PositionService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error enabling trailing stop: $e', name: 'PositionService', error: e);
+      developer.log('Error enabling trailing stop: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -281,11 +296,13 @@ class PositionService {
     try {
       developer.log('Fetching position: $id', name: 'PositionService');
 
-      final response = await _apiClient.get<Map<String, dynamic>>('$_basePath/$id');
+      final response =
+          await _apiClient.get<Map<String, dynamic>>('$_basePath/$id');
 
       if (response['success'] == true && response['data'] != null) {
         final position = Position.fromJson(response['data']);
-        developer.log('Position retrieved successfully', name: 'PositionService');
+        developer.log('Position retrieved successfully',
+            name: 'PositionService');
         return position;
       }
 
@@ -294,7 +311,8 @@ class PositionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting position: $e', name: 'PositionService', error: e);
+      developer.log('Error getting position: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }
@@ -313,7 +331,8 @@ class PositionService {
   /// ```
   Future<bool> partialClose(String id, double size) async {
     try {
-      developer.log('Partially closing position: $id ($size)', name: 'PositionService');
+      developer.log('Partially closing position: $id ($size)',
+          name: 'PositionService');
 
       final response = await _apiClient.post<Map<String, dynamic>>(
         '$_basePath/$id/partial-close',
@@ -323,7 +342,8 @@ class PositionService {
       );
 
       if (response['success'] == true) {
-        developer.log('Position partially closed successfully', name: 'PositionService');
+        developer.log('Position partially closed successfully',
+            name: 'PositionService');
         return true;
       }
 
@@ -332,7 +352,8 @@ class PositionService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error partially closing position: $e', name: 'PositionService', error: e);
+      developer.log('Error partially closing position: $e',
+          name: 'PositionService', error: e);
       rethrow;
     }
   }

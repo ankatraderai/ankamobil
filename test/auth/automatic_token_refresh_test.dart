@@ -3,10 +3,10 @@ import 'package:kuri_crypto/services/matp_api_client.dart';
 import 'package:kuri_crypto/exceptions/matp_exceptions.dart';
 
 /// Feature: backend-integration-update, Property 4: Automatic Token Refresh
-/// 
-/// Property: For any expired JWT token, the system should automatically refresh 
+///
+/// Property: For any expired JWT token, the system should automatically refresh
 /// the token without user intervention
-/// 
+///
 /// Validates: Requirements 1.4
 void main() {
   group('Property 4: Automatic Token Refresh', () {

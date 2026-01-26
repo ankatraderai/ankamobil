@@ -31,11 +31,11 @@
 ///
 /// final currentPrice = 90500.0;
 /// if (bb.isPriceNearUpperBand(currentPrice)) {
-///   print('⚠️ Precio cerca de banda superior - Sobrecomprado');
+///   // Log: '⚠️ Precio cerca de banda superior - Sobrecomprado'
 /// } else if (bb.isPriceNearLowerBand(currentPrice)) {
-///   print('✅ Precio cerca de banda inferior - Sobrevendido');
+///   // Log: '✅ Precio cerca de banda inferior - Sobrevendido'
 /// }
-/// print('Ancho de banda: ${bb.bandwidthPercent.toStringAsFixed(2)}%');
+/// // Log: 'Ancho de banda: ${bb.bandwidthPercent.toStringAsFixed(2)}%'
 /// ```
 class MCPBollingerBands {
   /// Banda superior
@@ -86,9 +86,8 @@ class MCPBollingerBands {
       pair: json['pair'] as String?,
       exchange: json['exchange'] as String?,
       period: json['period'] as int?,
-      stdDev: json['std_dev'] != null
-          ? (json['std_dev'] as num).toDouble()
-          : null,
+      stdDev:
+          json['std_dev'] != null ? (json['std_dev'] as num).toDouble() : null,
     );
   }
 
@@ -146,8 +145,7 @@ class MCPBollingerBands {
   bool isPriceBelowLowerBand(double price) => price < lower;
 
   /// Indica si el precio está dentro de las bandas
-  bool isPriceWithinBands(double price) =>
-      price >= lower && price <= upper;
+  bool isPriceWithinBands(double price) => price >= lower && price <= upper;
 
   /// Indica si las bandas están estrechándose (baja volatilidad)
   ///

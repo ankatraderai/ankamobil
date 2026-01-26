@@ -14,7 +14,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 /// Servicio para gestionar Firebase Cloud Messaging
 class FirebaseMessagingService {
-  static final FirebaseMessagingService _instance = FirebaseMessagingService._internal();
+  static final FirebaseMessagingService _instance =
+      FirebaseMessagingService._internal();
   factory FirebaseMessagingService() => _instance;
   FirebaseMessagingService._internal();
 
@@ -22,10 +23,12 @@ class FirebaseMessagingService {
   final Logger _logger = Logger();
 
   // Stream controllers para notificaciones
-  final _notificationStreamController = StreamController<PushNotification>.broadcast();
+  final _notificationStreamController =
+      StreamController<PushNotification>.broadcast();
   final _tokenStreamController = StreamController<String>.broadcast();
 
-  Stream<PushNotification> get onNotification => _notificationStreamController.stream;
+  Stream<PushNotification> get onNotification =>
+      _notificationStreamController.stream;
   Stream<String> get onTokenRefresh => _tokenStreamController.stream;
 
   String? _currentToken;
@@ -60,7 +63,8 @@ class FirebaseMessagingService {
       _isInitialized = true;
       _logger.i('Firebase Messaging inicializado correctamente');
     } catch (e, stackTrace) {
-      _logger.e('Error al inicializar Firebase Messaging', error: e, stackTrace: stackTrace);
+      _logger.e('Error al inicializar Firebase Messaging',
+          error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -135,11 +139,11 @@ class FirebaseMessagingService {
     try {
       _currentToken = await _firebaseMessaging.getToken();
       _logger.i('FCM Token: $_currentToken');
-      
+
       if (_currentToken != null) {
         _tokenStreamController.add(_currentToken!);
       }
-      
+
       return _currentToken;
     } catch (e, stackTrace) {
       _logger.e('Error al obtener token FCM', error: e, stackTrace: stackTrace);
@@ -162,7 +166,8 @@ class FirebaseMessagingService {
       await _firebaseMessaging.subscribeToTopic(topic);
       _logger.i('Suscrito al topic: $topic');
     } catch (e, stackTrace) {
-      _logger.e('Error al suscribirse al topic $topic', error: e, stackTrace: stackTrace);
+      _logger.e('Error al suscribirse al topic $topic',
+          error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -173,7 +178,8 @@ class FirebaseMessagingService {
       await _firebaseMessaging.unsubscribeFromTopic(topic);
       _logger.i('Desuscrito del topic: $topic');
     } catch (e, stackTrace) {
-      _logger.e('Error al desuscribirse del topic $topic', error: e, stackTrace: stackTrace);
+      _logger.e('Error al desuscribirse del topic $topic',
+          error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -185,7 +191,8 @@ class FirebaseMessagingService {
       _currentToken = null;
       _logger.i('Token FCM eliminado');
     } catch (e, stackTrace) {
-      _logger.e('Error al eliminar token FCM', error: e, stackTrace: stackTrace);
+      _logger.e('Error al eliminar token FCM',
+          error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -194,7 +201,7 @@ class FirebaseMessagingService {
   Future<bool> areNotificationsEnabled() async {
     final settings = await _firebaseMessaging.getNotificationSettings();
     return settings.authorizationStatus == AuthorizationStatus.authorized ||
-           settings.authorizationStatus == AuthorizationStatus.provisional;
+        settings.authorizationStatus == AuthorizationStatus.provisional;
   }
 
   /// Limpia recursos

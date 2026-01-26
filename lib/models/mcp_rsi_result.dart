@@ -21,9 +21,9 @@
 /// );
 ///
 /// if (rsi.isOverbought) {
-///   print('⚠️ Sobrecomprado - RSI: ${rsi.value}');
+///   // Log: '⚠️ Sobrecomprado - RSI: ${rsi.value}'
 /// } else if (rsi.isOversold) {
-///   print('✅ Sobrevendido - RSI: ${rsi.value}');
+///   // Log: '✅ Sobrevendido - RSI: ${rsi.value}'
 /// }
 /// ```
 class MCPRSIResult {

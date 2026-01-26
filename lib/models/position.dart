@@ -98,9 +98,8 @@ class Position {
         currentPrice: _parseDouble(json['current_price']),
         size: _parseDouble(json['size']),
         leverage: _parseDouble(json['leverage'], defaultValue: 1.0),
-        stopLoss: json['stop_loss'] != null
-            ? _parseDouble(json['stop_loss'])
-            : null,
+        stopLoss:
+            json['stop_loss'] != null ? _parseDouble(json['stop_loss']) : null,
         takeProfit: json['take_profit'] != null
             ? _parseDouble(json['take_profit'])
             : null,
@@ -198,21 +197,21 @@ class Position {
     if (identical(this, other)) return true;
 
     return other is Position &&
-      other.id == id &&
-      other.symbol == symbol &&
-      other.side == side &&
-      other.entryPrice == entryPrice &&
-      other.currentPrice == currentPrice &&
-      other.size == size &&
-      other.leverage == leverage &&
-      other.stopLoss == stopLoss &&
-      other.takeProfit == takeProfit &&
-      other.unrealizedPnl == unrealizedPnl &&
-      other.realizedPnl == realizedPnl &&
-      other.openTime == openTime &&
-      other.closeTime == closeTime &&
-      other.strategy == strategy &&
-      other.status == status;
+        other.id == id &&
+        other.symbol == symbol &&
+        other.side == side &&
+        other.entryPrice == entryPrice &&
+        other.currentPrice == currentPrice &&
+        other.size == size &&
+        other.leverage == leverage &&
+        other.stopLoss == stopLoss &&
+        other.takeProfit == takeProfit &&
+        other.unrealizedPnl == unrealizedPnl &&
+        other.realizedPnl == realizedPnl &&
+        other.openTime == openTime &&
+        other.closeTime == closeTime &&
+        other.strategy == strategy &&
+        other.status == status;
   }
 
   @override

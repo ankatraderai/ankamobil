@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 import '../config/environment.dart';
 import '../exceptions/trading_api_exceptions.dart';
+import '../utils/response_validator.dart';
 
 /// MCP Service for backend integration
 class MCPService {
@@ -110,6 +111,7 @@ class MCPService {
     required Map<String, dynamic> arguments,
   }) async {
     final requestId = _requestId++;
+    final startTime = DateTime.now();
 
     final request = {
       'jsonrpc': '2.0',
@@ -121,12 +123,22 @@ class MCPService {
       'id': requestId,
     };
 
-    _logger.i('Calling MCP tool: $toolName with args: $arguments');
+    // Enhanced logging - Request details
+    _logger.i('═══ MCP Tool Call Start ═══');
+    _logger.i('Tool: $toolName');
+    _logger.i('Request ID: $requestId');
+    _logger.i('Arguments: $arguments');
+    _logger.i('Timestamp: ${startTime.toIso8601String()}');
 
     try {
       final response = await _dio.post('/', data: request);
 
+      final endTime = DateTime.now();
+      final latency = endTime.difference(startTime);
+
       if (response.statusCode != 200) {
+        _logger.e(
+            'HTTP Error: ${response.statusCode} - ${response.statusMessage}');
         throw ServerException(
           'HTTP ${response.statusCode}: ${response.statusMessage}',
           statusCode: response.statusCode,
@@ -138,6 +150,13 @@ class MCPService {
       // Check for JSON-RPC error
       if (responseData.containsKey('error')) {
         final error = responseData['error'] as Map<String, dynamic>;
+        _logger.e('═══ MCP Tool Call Error ═══');
+        _logger.e('Tool: $toolName');
+        _logger.e('Error Code: ${error['code']}');
+        _logger.e('Error Message: ${error['message']}');
+        _logger.e('Error Data: ${error['data']}');
+        _logger.e('Latency: ${latency.inMilliseconds}ms');
+
         throw MCPException(
           error['message'] as String? ?? 'Unknown MCP error',
           code: error['code'] as int? ?? -1,
@@ -147,13 +166,47 @@ class MCPService {
 
       // Return result
       final result = responseData['result'] as Map<String, dynamic>? ?? {};
-      _logger.i('MCP tool $toolName completed successfully');
+
+      // Validate response structure (Task 2.2)
+      final validation = ResponseValidator.validateByToolName(toolName, result);
+      if (!validation.isValid) {
+        _logger.w('═══ Response Validation Warning ═══');
+        _logger.w('Tool: $toolName');
+        _logger.w('Message: ${validation.message}');
+        _logger.w('Issues: ${validation.issues}');
+        // Don't throw, just log warning - response might still be usable
+      }
+
+      // Enhanced logging - Success response
+      _logger.i('═══ MCP Tool Call Success ═══');
+      _logger.i('Tool: $toolName');
+      _logger.i('Latency: ${latency.inMilliseconds}ms');
+      _logger.i('Response Size: ${responseData.toString().length} bytes');
+      _logger.d('Response Data: $result');
+
       return result;
     } on DioException catch (e) {
-      _logger.e('MCP tool $toolName failed', error: e);
+      final endTime = DateTime.now();
+      final latency = endTime.difference(startTime);
+
+      _logger.e('═══ MCP Tool Call Failed ═══');
+      _logger.e('Tool: $toolName');
+      _logger.e('Error Type: ${e.type}');
+      _logger.e('Error Message: ${e.message}');
+      _logger.e('Latency: ${latency.inMilliseconds}ms');
+      _logger.e('Stack Trace:', error: e, stackTrace: e.stackTrace);
+
       throw _handleDioException(e);
-    } catch (e) {
-      _logger.e('Unexpected error calling MCP tool $toolName', error: e);
+    } catch (e, stack) {
+      final endTime = DateTime.now();
+      final latency = endTime.difference(startTime);
+
+      _logger.e('═══ MCP Tool Call Unexpected Error ═══');
+      _logger.e('Tool: $toolName');
+      _logger.e('Error: $e');
+      _logger.e('Latency: ${latency.inMilliseconds}ms');
+      _logger.e('Stack Trace:', error: e, stackTrace: stack);
+
       throw MCPException('Unexpected error: $e');
     }
   }
@@ -351,7 +404,7 @@ class MCPService {
     return callTool(
       toolName: 'calculate_rsi',
       arguments: {
-        'symbol': symbol,
+        'pair': symbol, // Backend expects 'pair' not 'symbol'
         'exchange': exchange,
         'timeframe': timeframe,
         'period': period,
@@ -371,7 +424,7 @@ class MCPService {
     return callTool(
       toolName: 'calculate_macd',
       arguments: {
-        'symbol': symbol,
+        'pair': symbol, // Backend expects 'pair' not 'symbol'
         'exchange': exchange,
         'timeframe': timeframe,
         'fast_period': fastPeriod,
@@ -647,7 +700,558 @@ class MCPService {
     );
   }
 
-  /// Handle Dio exceptions and convert to appropriate trading exceptions
+  // ============================================================================
+  // Funding Rate Methods
+  // ============================================================================
+
+  /// Get funding rate for a trading pair
+  Future<Map<String, dynamic>> getFundingRate({
+    required String exchange,
+    required String pair,
+  }) async {
+    return callTool(
+      toolName: 'get_funding_rate',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+      },
+    );
+  }
+
+  /// Create funding rate alert
+  Future<Map<String, dynamic>> createFundingRateAlert({
+    required String exchange,
+    required String pair,
+    required double threshold,
+    String type = 'absolute',
+  }) async {
+    return callTool(
+      toolName: 'create_funding_rate_alert',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+        'threshold': threshold,
+        'type': type,
+      },
+    );
+  }
+
+  /// Get funding rate alerts
+  Future<Map<String, dynamic>> getFundingRateAlerts({
+    String? exchange,
+    String? pair,
+  }) async {
+    final arguments = <String, dynamic>{};
+    if (exchange != null) arguments['exchange'] = exchange;
+    if (pair != null) arguments['pair'] = pair;
+
+    return callTool(
+      toolName: 'get_funding_rate_alerts',
+      arguments: arguments,
+    );
+  }
+
+  /// Delete funding rate alert
+  Future<Map<String, dynamic>> deleteFundingRateAlert({
+    required String alertId,
+  }) async {
+    return callTool(
+      toolName: 'delete_funding_rate_alert',
+      arguments: {'alert_id': alertId},
+    );
+  }
+
+  /// Get historical funding rates
+  Future<Map<String, dynamic>> getHistoricalFundingRates({
+    required String exchange,
+    required String pair,
+    DateTime? startTime,
+    DateTime? endTime,
+    int limit = 100,
+  }) async {
+    final arguments = <String, dynamic>{
+      'exchange': exchange,
+      'pair': pair,
+      'limit': limit,
+    };
+
+    if (startTime != null) {
+      arguments['start_time'] = startTime.toIso8601String();
+    }
+    if (endTime != null) {
+      arguments['end_time'] = endTime.toIso8601String();
+    }
+
+    return callTool(
+      toolName: 'get_historical_funding_rates',
+      arguments: arguments,
+    );
+  }
+
+  // ============================================================================
+  // Advanced Backtesting Methods
+  // ============================================================================
+
+  /// Run walk-forward analysis
+  Future<Map<String, dynamic>> walkForwardAnalysis({
+    required String symbol,
+    required String strategy,
+    required DateTime startDate,
+    required DateTime endDate,
+    int windowSize = 30,
+    int stepSize = 7,
+    String exchange = 'kucoin',
+    Map<String, dynamic>? strategyParams,
+  }) async {
+    final arguments = <String, dynamic>{
+      'symbol': symbol,
+      'strategy': strategy,
+      'start_date': startDate.toIso8601String(),
+      'end_date': endDate.toIso8601String(),
+      'window_size': windowSize,
+      'step_size': stepSize,
+      'exchange': exchange,
+    };
+
+    if (strategyParams != null) {
+      arguments['strategy_params'] = strategyParams;
+    }
+
+    return callTool(
+      toolName: 'walk_forward_analysis',
+      arguments: arguments,
+    );
+  }
+
+  /// Compare multiple strategies
+  Future<Map<String, dynamic>> compareStrategies({
+    required String symbol,
+    required List<String> strategies,
+    required DateTime startDate,
+    required DateTime endDate,
+    double initialCapital = 10000.0,
+    String exchange = 'kucoin',
+    Map<String, Map<String, dynamic>>? strategyParams,
+  }) async {
+    final strategiesConfig = strategies.map((strategy) {
+      final config = <String, dynamic>{
+        'name': strategy,
+        'symbol': symbol,
+        'start_date': startDate.toIso8601String(),
+        'end_date': endDate.toIso8601String(),
+        'initial_capital': initialCapital,
+        'exchange': exchange,
+      };
+
+      if (strategyParams != null && strategyParams.containsKey(strategy)) {
+        config['strategy_params'] = strategyParams[strategy];
+      }
+
+      return config;
+    }).toList();
+
+    return callTool(
+      toolName: 'compare_strategies',
+      arguments: {
+        'strategies': strategiesConfig,
+      },
+    );
+  }
+
+  /// Run backtest
+  Future<Map<String, dynamic>> runBacktest({
+    required String symbol,
+    required String strategy,
+    required DateTime startDate,
+    required DateTime endDate,
+    double initialCapital = 10000.0,
+    String exchange = 'kucoin',
+    Map<String, dynamic>? strategyParams,
+  }) async {
+    final arguments = <String, dynamic>{
+      'symbol': symbol,
+      'strategy': strategy,
+      'start_date': startDate.toIso8601String(),
+      'end_date': endDate.toIso8601String(),
+      'initial_capital': initialCapital,
+      'exchange': exchange,
+    };
+
+    if (strategyParams != null) {
+      arguments['strategy_params'] = strategyParams;
+    }
+
+    return callTool(
+      toolName: 'run_backtest',
+      arguments: arguments,
+    );
+  }
+
+  /// Optimize strategy parameters
+  Future<Map<String, dynamic>> optimizeParameters({
+    required String symbol,
+    required String strategy,
+    required DateTime startDate,
+    required DateTime endDate,
+    required List<Map<String, dynamic>> parameterRanges,
+    String optimizationMethod = 'grid_search',
+    String objective = 'sharpe_ratio',
+    int? maxIterations,
+    double initialCapital = 10000.0,
+    String exchange = 'kucoin',
+  }) async {
+    final arguments = <String, dynamic>{
+      'symbol': symbol,
+      'strategy': strategy,
+      'start_date': startDate.toIso8601String(),
+      'end_date': endDate.toIso8601String(),
+      'parameter_ranges': parameterRanges,
+      'optimization_method': optimizationMethod,
+      'objective': objective,
+      'initial_capital': initialCapital,
+      'exchange': exchange,
+    };
+
+    if (maxIterations != null) {
+      arguments['max_iterations'] = maxIterations;
+    }
+
+    return callTool(
+      toolName: 'optimize_parameters',
+      arguments: arguments,
+    );
+  }
+
+  // ============================================================================
+  // Scalping Methods
+  // ============================================================================
+
+  /// Analyze scalping opportunity
+  Future<Map<String, dynamic>> analyzeScalpingOpportunity({
+    required String exchange,
+    required String pair,
+    String timeframe = '1m',
+  }) async {
+    return callTool(
+      toolName: 'analyze_scalping_opportunity',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+        'timeframe': timeframe,
+      },
+    );
+  }
+
+  /// Execute scalping trade
+  Future<Map<String, dynamic>> executeScalpingTrade({
+    required String exchange,
+    required String pair,
+    required String direction,
+    required double amount,
+    required double entryPrice,
+    required double targetPrice,
+    required double stopLoss,
+  }) async {
+    return callTool(
+      toolName: 'execute_scalping_trade',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+        'direction': direction,
+        'amount': amount,
+        'entry_price': entryPrice,
+        'target_price': targetPrice,
+        'stop_loss': stopLoss,
+      },
+    );
+  }
+
+  /// Get scalping signals
+  Future<Map<String, dynamic>> getScalpingSignals({
+    required String exchange,
+    required String pair,
+    String timeframe = '1m',
+    double minScore = 7.0,
+  }) async {
+    return callTool(
+      toolName: 'get_scalping_signals',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+        'timeframe': timeframe,
+        'min_score': minScore,
+      },
+    );
+  }
+
+  /// Start scalping bot
+  Future<Map<String, dynamic>> startScalpingBot({
+    required String exchange,
+    required String pair,
+    required double maxPositionSize,
+    required double minProfitPercent,
+    required double maxLossPercent,
+    int maxConcurrentTrades = 3,
+  }) async {
+    return callTool(
+      toolName: 'start_scalping_bot',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+        'max_position_size': maxPositionSize,
+        'min_profit_percent': minProfitPercent,
+        'max_loss_percent': maxLossPercent,
+        'max_concurrent_trades': maxConcurrentTrades,
+      },
+    );
+  }
+
+  /// Stop scalping bot
+  Future<Map<String, dynamic>> stopScalpingBot({
+    required String exchange,
+    required String pair,
+  }) async {
+    return callTool(
+      toolName: 'stop_scalping_bot',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+      },
+    );
+  }
+
+  /// Get scalping bot status
+  Future<Map<String, dynamic>> getScalpingBotStatus({
+    required String exchange,
+    required String pair,
+  }) async {
+    return callTool(
+      toolName: 'get_scalping_bot_status',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+      },
+    );
+  }
+
+  // ============================================================================
+  // Pattern Recognition Methods
+  // ============================================================================
+
+  /// Detect chart patterns
+  Future<Map<String, dynamic>> detectPatterns({
+    required String exchange,
+    required String pair,
+    required String timeframe,
+    int? lookbackPeriods,
+  }) async {
+    final arguments = <String, dynamic>{
+      'exchange': exchange,
+      'pair': pair,
+      'timeframe': timeframe,
+    };
+
+    if (lookbackPeriods != null) {
+      arguments['lookback_periods'] = lookbackPeriods;
+    }
+
+    return callTool(
+      toolName: 'detect_patterns',
+      arguments: arguments,
+    );
+  }
+
+  /// Detect support and resistance levels
+  Future<Map<String, dynamic>> detectSupportResistance({
+    required String exchange,
+    required String pair,
+    required String timeframe,
+    int? lookbackPeriods,
+    int? minTouches,
+  }) async {
+    final arguments = <String, dynamic>{
+      'exchange': exchange,
+      'pair': pair,
+      'timeframe': timeframe,
+    };
+
+    if (lookbackPeriods != null) {
+      arguments['lookback_periods'] = lookbackPeriods;
+    }
+
+    if (minTouches != null) {
+      arguments['min_touches'] = minTouches;
+    }
+
+    return callTool(
+      toolName: 'detect_support_resistance',
+      arguments: arguments,
+    );
+  }
+
+  /// Generate trading signals
+  Future<Map<String, dynamic>> generateSignals({
+    required String exchange,
+    required String pair,
+    required String timeframe,
+    double? minConfidence,
+    bool? includePatterns,
+    bool? includeLevels,
+  }) async {
+    final arguments = <String, dynamic>{
+      'exchange': exchange,
+      'pair': pair,
+      'timeframe': timeframe,
+    };
+
+    if (minConfidence != null) {
+      arguments['min_confidence'] = minConfidence;
+    }
+
+    if (includePatterns != null) {
+      arguments['include_patterns'] = includePatterns;
+    }
+
+    if (includeLevels != null) {
+      arguments['include_levels'] = includeLevels;
+    }
+
+    return callTool(
+      toolName: 'generate_signals',
+      arguments: arguments,
+    );
+  }
+
+  // ============================================================================
+  // WebSocket Subscription Management Methods
+  // ============================================================================
+
+  /// Get active WebSocket subscriptions
+  Future<Map<String, dynamic>> getActiveSubscriptions() async {
+    return callTool(
+      toolName: 'get_active_subscriptions',
+      arguments: {},
+    );
+  }
+
+  /// Get WebSocket status
+  Future<Map<String, dynamic>> getWebSocketStatus() async {
+    return callTool(
+      toolName: 'get_websocket_status',
+      arguments: {},
+    );
+  }
+
+  /// Manage user subscriptions
+  Future<Map<String, dynamic>> manageUserSubscriptions({
+    required String action,
+    required String channel,
+    required String symbol,
+    String exchange = 'kucoin',
+  }) async {
+    return callTool(
+      toolName: 'manage_user_subscriptions',
+      arguments: {
+        'action': action,
+        'channel': channel,
+        'symbol': symbol,
+        'exchange': exchange,
+      },
+    );
+  }
+
+  // ============================================================================
+  // Futures Calculator Methods
+  // ============================================================================
+
+  /// Calculate optimal position size
+  ///
+  /// Calculates position size based on account balance, risk percentage,
+  /// stop loss, and leverage. Returns recommendations for different risk profiles.
+  Future<Map<String, dynamic>> calculatePositionSize({
+    required double accountBalance,
+    required double riskPercent,
+    required double entryPrice,
+    required double stopLoss,
+    int leverage = 1,
+    String exchange = 'kucoin',
+    String? pair,
+  }) async {
+    return callTool(
+      toolName: 'calculate_position_size',
+      arguments: {
+        'account_balance': accountBalance,
+        'risk_percent': riskPercent,
+        'entry_price': entryPrice,
+        'stop_loss': stopLoss,
+        'leverage': leverage,
+        'exchange': exchange,
+        if (pair != null) 'pair': pair,
+      },
+    );
+  }
+
+  /// Calculate liquidation price
+  ///
+  /// Calculates liquidation price for futures positions with different
+  /// leverage scenarios, margin adjustments, and risk warnings.
+  Future<Map<String, dynamic>> calculateLiquidationPrice({
+    required double entryPrice,
+    required double positionSize,
+    required int leverage,
+    required String side,
+    String marginMode = 'isolated',
+    double? initialMargin,
+    double maintenanceMarginRate = 0.005,
+    String exchange = 'kucoin',
+    String? pair,
+  }) async {
+    return callTool(
+      toolName: 'calculate_liquidation_price',
+      arguments: {
+        'entry_price': entryPrice,
+        'position_size': positionSize,
+        'leverage': leverage,
+        'side': side,
+        'margin_mode': marginMode,
+        if (initialMargin != null) 'initial_margin': initialMargin,
+        'maintenance_margin_rate': maintenanceMarginRate,
+        'exchange': exchange,
+        if (pair != null) 'pair': pair,
+      },
+    );
+  }
+
+  /// Calculate funding costs
+  ///
+  /// Calculates funding rate costs, projections, historical analysis,
+  /// and arbitrage opportunities across exchanges.
+  Future<Map<String, dynamic>> calculateFundingCosts({
+    required String exchange,
+    required String pair,
+    required double positionSize,
+    required double positionValueUsd,
+    required String side,
+    Map<String, int>? holdingPeriods,
+  }) async {
+    return callTool(
+      toolName: 'calculate_funding_costs',
+      arguments: {
+        'exchange': exchange,
+        'pair': pair,
+        'position_size': positionSize,
+        'position_value_usd': positionValueUsd,
+        'side': side,
+        if (holdingPeriods != null) 'holding_periods': holdingPeriods,
+      },
+    );
+  }
+
+  // ============================================================================
+  // Error Handling
+  // ============================================================================
+
+  /// Handle Dio exceptions and convert to appropriate TradingApiException
   TradingApiException _handleDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:

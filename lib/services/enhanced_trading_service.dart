@@ -604,20 +604,22 @@ class EnhancedTradingService {
   /// Validate position request parameters
   Future<void> _validatePositionRequest(CreatePositionRequest request) async {
     if (request.symbol.isEmpty) {
-      throw MATPValidationException(message:'Symbol cannot be empty');
+      throw MATPValidationException(message: 'Symbol cannot be empty');
     }
 
     if (request.size <= 0) {
-      throw MATPValidationException(message:'Position size must be greater than 0');
+      throw MATPValidationException(
+          message: 'Position size must be greater than 0');
     }
 
     if (request.leverage != null && request.leverage! <= 0) {
-      throw MATPValidationException(message:'Leverage must be greater than 0');
+      throw MATPValidationException(message: 'Leverage must be greater than 0');
     }
 
     if (!['long', 'short', 'buy', 'sell']
         .contains(request.side.toLowerCase())) {
-      throw MATPValidationException(message:'Invalid position side: ${request.side}');
+      throw MATPValidationException(
+          message: 'Invalid position side: ${request.side}');
     }
 
     // Additional validation can be added here

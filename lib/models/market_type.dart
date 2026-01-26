@@ -18,13 +18,13 @@ import 'package:flutter/material.dart';
 /// final marketType = MarketType.futures;
 ///
 /// // Get properties
-/// print(marketType.displayName); // "Futures"
-/// print(marketType.maxLeverage); // 100
-/// print(marketType.description); // "Contracts with leverage (1-100x)"
+/// // Log: '${marketType.displayName}' // "Futures"
+/// // Log: '${marketType.maxLeverage}' // 100
+/// // Log: '${marketType.description}' // "Contracts with leverage (1-100x)"
 ///
 /// // Validate leverage
 /// if (marketType.isValidLeverage(50)) {
-///   print('Leverage is valid');
+///   // Log: 'Leverage is valid'
 /// }
 ///
 /// // Convert from string
@@ -155,7 +155,7 @@ enum MarketType {
   ///
   /// Example:
   /// ```dart
-  /// print(MarketType.spot.description);
+  /// // Log: MarketType.spot.description
   /// // Output: "Direct buy/sell without leverage"
   /// ```
   String get description {
@@ -338,7 +338,7 @@ extension MarketTypeUI on MarketType {
 /// );
 ///
 /// if (features.hasLeverage) {
-///   print('Leverage range: ${features.leverageMin}x - ${features.leverageMax}x');
+///   // Log: 'Leverage range: ${features.leverageMin}x - ${features.leverageMax}x'
 /// }
 /// ```
 class MarketTypeFeatures {

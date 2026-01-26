@@ -208,7 +208,8 @@ List<ExecutionHistoryEntry> filteredExecutionHistory(
   FilteredExecutionHistoryRef ref, {
   int limit = 50,
 }) {
-  final historyAsync = ref.watch(executionHistoryNotifierProvider(limit: limit));
+  final historyAsync =
+      ref.watch(executionHistoryNotifierProvider(limit: limit));
   final filter = ref.watch(executionHistoryFilterProvider);
 
   return historyAsync.when(
@@ -232,7 +233,8 @@ List<ExecutionHistoryEntry> filteredExecutionHistory(
 class ExecutionStatsSummary extends _$ExecutionStatsSummary {
   @override
   ExecutionSummary build() {
-    final historyAsync = ref.watch(executionHistoryNotifierProvider(limit: 100));
+    final historyAsync =
+        ref.watch(executionHistoryNotifierProvider(limit: 100));
     final latencyAsync = ref.watch(latencyStatsNotifierProvider);
     final performanceAsync = ref.watch(executionPerformanceNotifierProvider);
 

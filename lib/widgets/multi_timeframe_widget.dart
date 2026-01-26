@@ -182,8 +182,7 @@ class _TimeframeRow extends StatelessWidget {
             if (indicators.stochastic != null)
               _IndicatorChip(
                 label: 'STOCH',
-                value:
-                    indicators.stochastic!['k']?.toStringAsFixed(1) ?? 'N/A',
+                value: indicators.stochastic!['k']?.toStringAsFixed(1) ?? 'N/A',
                 signal: _getStochasticSignal(indicators.stochastic!),
                 color: _getStochasticColor(indicators.stochastic!),
               ),

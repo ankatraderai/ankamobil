@@ -36,7 +36,8 @@ class StrategyService {
       if (response['success'] == true && response['data'] != null) {
         final List<dynamic> data = response['data'];
         final strategies = data.map((json) => Strategy.fromJson(json)).toList();
-        developer.log('Retrieved ${strategies.length} strategies', name: 'StrategyService');
+        developer.log('Retrieved ${strategies.length} strategies',
+            name: 'StrategyService');
         return strategies;
       }
 
@@ -45,7 +46,8 @@ class StrategyService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting strategies: $e', name: 'StrategyService', error: e);
+      developer.log('Error getting strategies: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -67,11 +69,13 @@ class StrategyService {
     try {
       developer.log('Fetching strategy: $name', name: 'StrategyService');
 
-      final response = await _apiClient.get<Map<String, dynamic>>('$_basePath/$name');
+      final response =
+          await _apiClient.get<Map<String, dynamic>>('$_basePath/$name');
 
       if (response['success'] == true && response['data'] != null) {
         final strategy = Strategy.fromJson(response['data']);
-        developer.log('Strategy retrieved successfully', name: 'StrategyService');
+        developer.log('Strategy retrieved successfully',
+            name: 'StrategyService');
         return strategy;
       }
 
@@ -80,7 +84,8 @@ class StrategyService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting strategy: $e', name: 'StrategyService', error: e);
+      developer.log('Error getting strategy: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -116,7 +121,8 @@ class StrategyService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error starting strategy: $e', name: 'StrategyService', error: e);
+      developer.log('Error starting strategy: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -152,7 +158,8 @@ class StrategyService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error stopping strategy: $e', name: 'StrategyService', error: e);
+      developer.log('Error stopping strategy: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -177,7 +184,8 @@ class StrategyService {
   /// ```
   Future<bool> updateConfig(String name, Map<String, dynamic> config) async {
     try {
-      developer.log('Updating config for strategy: $name', name: 'StrategyService');
+      developer.log('Updating config for strategy: $name',
+          name: 'StrategyService');
 
       final response = await _apiClient.put<Map<String, dynamic>>(
         '$_basePath/$name/config',
@@ -185,7 +193,8 @@ class StrategyService {
       );
 
       if (response['success'] == true) {
-        developer.log('Strategy config updated successfully', name: 'StrategyService');
+        developer.log('Strategy config updated successfully',
+            name: 'StrategyService');
         return true;
       }
 
@@ -194,7 +203,8 @@ class StrategyService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error updating strategy config: $e', name: 'StrategyService', error: e);
+      developer.log('Error updating strategy config: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -213,7 +223,8 @@ class StrategyService {
   /// ```
   Future<StrategyPerformance> getPerformance(String name) async {
     try {
-      developer.log('Fetching performance for strategy: $name', name: 'StrategyService');
+      developer.log('Fetching performance for strategy: $name',
+          name: 'StrategyService');
 
       final response = await _apiClient.get<Map<String, dynamic>>(
         '$_basePath/$name/performance',
@@ -221,7 +232,8 @@ class StrategyService {
 
       if (response['success'] == true && response['data'] != null) {
         final performance = StrategyPerformance.fromJson(response['data']);
-        developer.log('Performance metrics retrieved successfully', name: 'StrategyService');
+        developer.log('Performance metrics retrieved successfully',
+            name: 'StrategyService');
         return performance;
       }
 
@@ -230,7 +242,8 @@ class StrategyService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting strategy performance: $e', name: 'StrategyService', error: e);
+      developer.log('Error getting strategy performance: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -253,7 +266,8 @@ class StrategyService {
     }
 
     try {
-      developer.log('Updating weight for strategy: $name', name: 'StrategyService');
+      developer.log('Updating weight for strategy: $name',
+          name: 'StrategyService');
 
       final response = await _apiClient.put<Map<String, dynamic>>(
         '$_basePath/$name/weight',
@@ -263,7 +277,8 @@ class StrategyService {
       );
 
       if (response['success'] == true) {
-        developer.log('Strategy weight updated successfully', name: 'StrategyService');
+        developer.log('Strategy weight updated successfully',
+            name: 'StrategyService');
         return true;
       }
 
@@ -272,7 +287,8 @@ class StrategyService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error updating strategy weight: $e', name: 'StrategyService', error: e);
+      developer.log('Error updating strategy weight: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -290,14 +306,16 @@ class StrategyService {
   /// ```
   Future<bool> resetPerformance(String name) async {
     try {
-      developer.log('Resetting performance for strategy: $name', name: 'StrategyService');
+      developer.log('Resetting performance for strategy: $name',
+          name: 'StrategyService');
 
       final response = await _apiClient.post<Map<String, dynamic>>(
         '$_basePath/$name/reset',
       );
 
       if (response['success'] == true) {
-        developer.log('Strategy performance reset successfully', name: 'StrategyService');
+        developer.log('Strategy performance reset successfully',
+            name: 'StrategyService');
         return true;
       }
 
@@ -306,7 +324,8 @@ class StrategyService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error resetting strategy performance: $e', name: 'StrategyService', error: e);
+      developer.log('Error resetting strategy performance: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -327,10 +346,12 @@ class StrategyService {
       final allStrategies = await getStrategies();
       final activeStrategies = allStrategies.where((s) => s.active).toList();
 
-      developer.log('Retrieved ${activeStrategies.length} active strategies', name: 'StrategyService');
+      developer.log('Retrieved ${activeStrategies.length} active strategies',
+          name: 'StrategyService');
       return activeStrategies;
     } catch (e) {
-      developer.log('Error getting active strategies: $e', name: 'StrategyService', error: e);
+      developer.log('Error getting active strategies: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }
@@ -348,19 +369,21 @@ class StrategyService {
   /// ```
   Future<List<Strategy>> getTopPerformers({int limit = 5}) async {
     try {
-      developer.log('Fetching top performing strategies...', name: 'StrategyService');
+      developer.log('Fetching top performing strategies...',
+          name: 'StrategyService');
 
       final allStrategies = await getStrategies();
       allStrategies.sort((a, b) =>
-        b.performance.sharpeRatio.compareTo(a.performance.sharpeRatio)
-      );
+          b.performance.sharpeRatio.compareTo(a.performance.sharpeRatio));
 
       final topStrategies = allStrategies.take(limit).toList();
 
-      developer.log('Retrieved ${topStrategies.length} top performers', name: 'StrategyService');
+      developer.log('Retrieved ${topStrategies.length} top performers',
+          name: 'StrategyService');
       return topStrategies;
     } catch (e) {
-      developer.log('Error getting top performers: $e', name: 'StrategyService', error: e);
+      developer.log('Error getting top performers: $e',
+          name: 'StrategyService', error: e);
       rethrow;
     }
   }

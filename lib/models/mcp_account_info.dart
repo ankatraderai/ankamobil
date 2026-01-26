@@ -12,10 +12,11 @@
 ///   exchange: 'kucoin',
 /// );
 ///
-/// print('Account Type: ${accountInfo.accountType}');
-/// print('Trading Enabled: ${accountInfo.canTrade}');
-/// print('Maker Fee: ${accountInfo.makerFee}%');
-/// print('Taker Fee: ${accountInfo.takerFee}%');
+/// // Log account information:
+/// // 'Account Type: ${accountInfo.accountType}'
+/// // 'Trading Enabled: ${accountInfo.canTrade}'
+/// // 'Maker Fee: ${accountInfo.makerFee}%'
+/// // 'Taker Fee: ${accountInfo.takerFee}%'
 /// ```
 class MCPAccountInfo {
   /// Tipo de cuenta (spot, margin, futures)

@@ -225,3 +225,13 @@ String? _extractErrorCode(Object error) {
 
   return null;
 }
+
+/// Alias for backward compatibility (lowercase 'bar')
+void showErrorSnackbar(
+  BuildContext context,
+  Object error, {
+  VoidCallback? onRetry,
+  Duration duration = const Duration(seconds: 4),
+}) {
+  showErrorSnackBar(context, error, onRetry: onRetry, duration: duration);
+}

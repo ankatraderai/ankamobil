@@ -141,7 +141,8 @@ class RiskAssessmentWidget extends StatelessWidget {
                               child: LinearProgressIndicator(
                                 value: animValue,
                                 minHeight: 16,
-                                backgroundColor: colorScheme.surfaceContainerHighest,
+                                backgroundColor:
+                                    colorScheme.surfaceContainerHighest,
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   riskColor,
                                 ),

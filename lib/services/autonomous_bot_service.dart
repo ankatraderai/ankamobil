@@ -484,19 +484,19 @@ class AutonomousBotService {
   void _validateBotConfig(BotConfig config) {
     if (config.confidenceThreshold < 0.0 || config.confidenceThreshold > 1.0) {
       throw MATPValidationException(
-      message:  'Confidence threshold must be between 0.0 and 1.0',
+        message: 'Confidence threshold must be between 0.0 and 1.0',
       );
     }
 
     if (config.maxPositions <= 0) {
       throw MATPValidationException(
-      message:  'Max positions must be greater than 0',
+        message: 'Max positions must be greater than 0',
       );
     }
 
     if (config.maxRiskPerTrade < 0.0 || config.maxRiskPerTrade > 1.0) {
       throw MATPValidationException(
-      message:  'Max risk per trade must be between 0.0 and 1.0',
+        message: 'Max risk per trade must be between 0.0 and 1.0',
       );
     }
 

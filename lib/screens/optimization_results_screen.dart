@@ -33,7 +33,8 @@ class _OptimizationResultsScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final resultAsync = ref.watch(optimizationResultProvider(widget.optimizationId));
+    final resultAsync =
+        ref.watch(optimizationResultProvider(widget.optimizationId));
 
     return Scaffold(
       appBar: AppBar(
@@ -83,7 +84,8 @@ class _OptimizationResultsScreenState
     );
   }
 
-  Widget _buildRunningState(ThemeData theme, L10n l10n, OptimizationResult result) {
+  Widget _buildRunningState(
+      ThemeData theme, L10n l10n, OptimizationResult result) {
     final progress = result.progress ?? 0;
 
     return Center(
@@ -245,7 +247,8 @@ class _OptimizationResultsScreenState
     );
   }
 
-  Widget _buildResultsView(ThemeData theme, L10n l10n, OptimizationResult result) {
+  Widget _buildResultsView(
+      ThemeData theme, L10n l10n, OptimizationResult result) {
     final sortedResults = _getSortedResults(result.results);
 
     return SingleChildScrollView(
@@ -276,7 +279,8 @@ class _OptimizationResultsScreenState
     );
   }
 
-  Widget _buildSummaryCard(ThemeData theme, L10n l10n, OptimizationResult result) {
+  Widget _buildSummaryCard(
+      ThemeData theme, L10n l10n, OptimizationResult result) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -301,7 +305,9 @@ class _OptimizationResultsScreenState
             ),
             _buildSummaryRow(
               l10n.optimizationMethod,
-              result.config.optimizationMethod.replaceAll('_', ' ').toUpperCase(),
+              result.config.optimizationMethod
+                  .replaceAll('_', ' ')
+                  .toUpperCase(),
             ),
             _buildSummaryRow(
               l10n.objective,
@@ -388,9 +394,12 @@ class _OptimizationResultsScreenState
             }),
             const Divider(height: 32),
             _buildMetricRow(theme, l10n.score, best.score.toStringAsFixed(4)),
-            _buildMetricRow(theme, l10n.winRate, '${best.winRate.toStringAsFixed(1)}%'),
-            _buildMetricRow(theme, l10n.totalPnl, '\$${best.totalPnl.toStringAsFixed(2)}'),
-            _buildMetricRow(theme, l10n.sharpeRatio, best.sharpeRatio.toStringAsFixed(2)),
+            _buildMetricRow(
+                theme, l10n.winRate, '${best.winRate.toStringAsFixed(1)}%'),
+            _buildMetricRow(
+                theme, l10n.totalPnl, '\$${best.totalPnl.toStringAsFixed(2)}'),
+            _buildMetricRow(
+                theme, l10n.sharpeRatio, best.sharpeRatio.toStringAsFixed(2)),
             _buildMetricRow(
               theme,
               l10n.maxDrawdown,
@@ -444,7 +453,8 @@ class _OptimizationResultsScreenState
     final histogram = List<int>.filled(bins, 0);
 
     for (var score in scores) {
-      final binIndex = ((score - minScore) / binSize).floor().clamp(0, bins - 1);
+      final binIndex =
+          ((score - minScore) / binSize).floor().clamp(0, bins - 1);
       histogram[binIndex]++;
     }
 
@@ -480,7 +490,8 @@ class _OptimizationResultsScreenState
               child: BarChart(
                 BarChartData(
                   alignment: BarChartAlignment.spaceEvenly,
-                  maxY: histogram.reduce((a, b) => a > b ? a : b).toDouble() * 1.2,
+                  maxY: histogram.reduce((a, b) => a > b ? a : b).toDouble() *
+                      1.2,
                   barGroups: barGroups,
                   titlesData: FlTitlesData(
                     leftTitles: AxisTitles(
@@ -562,8 +573,10 @@ class _OptimizationResultsScreenState
                   itemBuilder: (context) => [
                     PopupMenuItem(value: 'score', child: Text(l10n.score)),
                     PopupMenuItem(value: 'win_rate', child: Text(l10n.winRate)),
-                    PopupMenuItem(value: 'total_pnl', child: Text(l10n.totalPnl)),
-                    PopupMenuItem(value: 'sharpe_ratio', child: Text(l10n.sharpeRatio)),
+                    PopupMenuItem(
+                        value: 'total_pnl', child: Text(l10n.totalPnl)),
+                    PopupMenuItem(
+                        value: 'sharpe_ratio', child: Text(l10n.sharpeRatio)),
                   ],
                 ),
               ],
@@ -610,7 +623,8 @@ class _OptimizationResultsScreenState
                         ),
                       ),
                       DataCell(Text(result.sharpeRatio.toStringAsFixed(2))),
-                      DataCell(Text('\$${result.maxDrawdown.toStringAsFixed(2)}')),
+                      DataCell(
+                          Text('\$${result.maxDrawdown.toStringAsFixed(2)}')),
                     ],
                   );
                 }).toList(),

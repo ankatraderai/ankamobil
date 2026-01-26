@@ -178,7 +178,10 @@ class _PortfolioRebalancingWidgetState
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Spacer(),
+              ],
+            ),
+            Row(
+              children: [
                 _buildStrategySelector(theme),
               ],
             ),

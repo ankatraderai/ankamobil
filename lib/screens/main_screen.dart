@@ -7,35 +7,28 @@ import '../providers/auth_provider.dart';
 import '../widgets/enhanced_navigation_widget.dart';
 import '../widgets/contextual_help_system.dart';
 import '../widgets/enhanced_floating_action_button.dart';
-import '../utils/error_handler.dart';
-import 'dashboard_screen.dart';
+import '../widgets/error_display.dart';
+import 'dashboard_page.dart';
 import 'positions_screen.dart';
 import 'strategies_screen.dart';
 import 'risk_screen.dart';
 import 'settings_screen.dart';
+// Pantallas principales integradas
 import 'multi_timeframe_screen.dart';
-import 'backtest_screen.dart';
 import 'enhanced_backtesting_screen.dart';
-import 'optimization_screen.dart';
-import 'strategy_optimization_screen.dart';
-import 'trading_pairs_screen.dart';
-import 'alerts_management_screen.dart';
-import 'notifications_screen.dart';
 import 'notification_settings_screen.dart';
-import 'execution_stats_screen.dart';
-import 'performance_charts_screen.dart';
 import 'ai_bot_config_screen.dart';
-import 'comprehensive_analysis_screen.dart';
-import 'futures_positions_screen.dart';
-import 'trading_hub_screen.dart';
-import 'mcp_main_screen.dart';
-import 'market_type_demo_screen.dart';
-import 'ai_dashboard_screen.dart';
-import 'websocket_test_screen.dart';
-import 'hedge_mode_screen.dart';
+import 'futures_positions_page.dart';
 import 'stop_loss_management_screen.dart';
+import 'scalping_screen.dart';
+import 'websocket_subscription_screen.dart';
+import 'technical_indicators_page.dart';
+import 'portfolio_overview_page.dart';
+import 'backend_integration_test_screen.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/logout_button.dart';
+import '../widgets/symbol_selector.dart';
+import '../widgets/connection_status_banner.dart';
 import '../l10n/l10n_export.dart';
 
 /// Enhanced main screen with improved UX, gestures, and contextual help
@@ -243,24 +236,55 @@ class _MainScreenState extends ConsumerState<MainScreen>
           isConnected: isConnected,
           onSettingsTap: _onSettingsTap,
         ),
-        body: AnimatedBuilder(
-          animation: _slideAnimation,
-          builder: (context, child) {
-            return SlideTransition(
-              position: _slideAnimation,
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                children: [
-                  const DashboardScreen(),
-                  const PositionsScreen(),
-                  const StrategiesScreen(),
-                  const RiskScreen(),
-                  _buildMoreScreen(),
+        body: Column(
+          children: [
+            // Connection Status Banner - Shows when WebSocket is unavailable
+            const ConnectionStatusBanner(),
+            // Global Symbol Selector - Available across all screens
+            Container(
+              // padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
                 ],
               ),
-            );
-          },
+              child: SymbolSelector(
+                compact: true,
+                showExchange: true,
+                onSymbolChanged: () {
+                  // Trigger refresh on screens that depend on symbol
+                  setState(() {});
+                },
+              ),
+            ),
+            // Main content
+            Expanded(
+              child: AnimatedBuilder(
+                animation: _slideAnimation,
+                builder: (context, child) {
+                  return SlideTransition(
+                    position: _slideAnimation,
+                    child: PageView(
+                      controller: _pageController,
+                      onPageChanged: _onPageChanged,
+                      children: [
+                        const DashboardPage(),
+                        const PositionsScreen(),
+                        const StrategiesScreen(),
+                        const RiskScreen(),
+                        _buildMoreScreen(),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
         bottomNavigationBar: _buildEnhancedBottomNavigation(),
         floatingActionButton: SmartFloatingActionButton(
@@ -283,7 +307,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
           label: l10n.home,
           description: 'Vista general del sistema y métricas principales',
           shortcuts: [
-            const NavigationShortcut(key: 'Ctrl+1', description: 'Ir al dashboard'),
+            const NavigationShortcut(
+                key: 'Ctrl+1', description: 'Ir al dashboard'),
             const NavigationShortcut(key: 'R', description: 'Actualizar datos'),
           ],
         ),
@@ -293,7 +318,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
           label: l10n.positions,
           description: 'Gestión de posiciones activas y historial',
           shortcuts: [
-            const NavigationShortcut(key: 'Ctrl+2', description: 'Ir a posiciones'),
+            const NavigationShortcut(
+                key: 'Ctrl+2', description: 'Ir a posiciones'),
             const NavigationShortcut(key: 'N', description: 'Nueva posición'),
           ],
         ),
@@ -303,8 +329,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
           label: l10n.strategies,
           description: 'Configuración y ejecución de estrategias',
           shortcuts: [
-            const NavigationShortcut(key: 'Ctrl+3', description: 'Ir a estrategias'),
-            const NavigationShortcut(key: 'P', description: 'Ejecutar estrategia'),
+            const NavigationShortcut(
+                key: 'Ctrl+3', description: 'Ir a estrategias'),
+            const NavigationShortcut(
+                key: 'P', description: 'Ejecutar estrategia'),
           ],
         ),
         NavigationItem(
@@ -314,7 +342,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
           description: 'Monitoreo y gestión de riesgo',
           shortcuts: [
             const NavigationShortcut(key: 'Ctrl+4', description: 'Ir a riesgo'),
-            const NavigationShortcut(key: 'A', description: 'Análisis de riesgo'),
+            const NavigationShortcut(
+                key: 'A', description: 'Análisis de riesgo'),
           ],
         ),
         NavigationItem(
@@ -323,7 +352,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
           label: l10n.more,
           description: 'Herramientas adicionales y configuración',
           shortcuts: [
-            const NavigationShortcut(key: 'Ctrl+5', description: 'Ir a más opciones'),
+            const NavigationShortcut(
+                key: 'Ctrl+5', description: 'Ir a más opciones'),
             const NavigationShortcut(key: 'S', description: 'Configuración'),
           ],
         ),
@@ -401,169 +431,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
                 ),
                 const SizedBox(height: 16),
               ],
-              // Nueva sección: Funcionalidades Avanzadas
-              Card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.auto_awesome,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Funcionalidades Avanzadas',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.psychology),
-                      title: const Text('Dashboard de IA'),
-                      subtitle:
-                          const Text('Análisis inteligente y recomendaciones'),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.purple,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'AI',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const AIDashboardScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.smart_toy),
-                      title: const Text('Bot Autónomo'),
-                      subtitle:
-                          const Text('Control y monitoreo del bot de trading'),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.orange,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'BOT',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const AiBotConfigScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.insights),
-                      title: const Text('Análisis Comprensivo'),
-                      subtitle:
-                          const Text('Análisis técnico multi-temporal con IA'),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.blue,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'PRO',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const ComprehensiveAnalysisScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.dashboard_customize),
-                      title: const Text('Trading Hub'),
-                      subtitle: const Text('Interfaz unificada de trading'),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.green,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'NEW',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const TradingHubScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
               // Sección: Herramientas de Análisis
               Card(
                 child: Column(
@@ -592,32 +459,67 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         ],
                       ),
                     ),
-                    const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.analytics),
-                      title: Text(l10n.multiTimeframeAnalysis),
-                      subtitle: Text(l10n.technicalAnalysisMultipleTimeframes),
-                      trailing: const Icon(Icons.chevron_right),
+                      leading: const Icon(Icons.account_balance_wallet),
+                      title: const Text('Portfolio Overview'),
+                      subtitle: const Text('Advanced metrics & performance'),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'PRO',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                       onTap: () {
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const MultiTimeframeScreen(),
+                            builder: (context) => const PortfolioOverviewPage(),
                           ),
                         );
                       },
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.history),
-                      title: Text(l10n.backtesting),
-                      subtitle: Text(l10n.testStrategiesWithHistoricalData),
-                      trailing: const Icon(Icons.chevron_right),
+                      leading: const Icon(Icons.candlestick_chart),
+                      title: const Text('Technical Indicators'),
+                      subtitle:
+                          const Text('Pattern detection & trading signals'),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.purple,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'AI',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                       onTap: () {
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const BacktestScreen(),
+                            builder: (context) =>
+                                const TechnicalIndicatorsPage(),
                           ),
                         );
                       },
@@ -628,27 +530,20 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       title: const Text('Enhanced Backtesting'),
                       subtitle: const Text(
                           'Advanced backtesting with MCP tools integration'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Text(
-                              'NEW',
-                              style: TextStyle(
-                                  fontSize: 10, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.chevron_right),
-                        ],
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'NEW',
+                          style: TextStyle(
+                              fontSize: 10, fontWeight: FontWeight.bold),
+                        ),
                       ),
                       onTap: () {
                         HapticFeedback.lightImpact();
@@ -662,117 +557,15 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.tune),
-                      title: Text(l10n.parameterOptimization),
-                      subtitle: Text(l10n.optimizeStrategyParameters),
+                      leading: const Icon(Icons.analytics),
+                      title: Text(l10n.multiTimeframeAnalysis),
+                      subtitle: Text(l10n.technicalAnalysisMultipleTimeframes),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const OptimizationScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.rocket_launch),
-                      title: const Text('Strategy Optimization'),
-                      subtitle: const Text(
-                          'Advanced parameter optimization with MCP tools'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const StrategyOptimizationScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.speed),
-                      title: Text(l10n.executionStats),
-                      subtitle: Text(l10n.viewLatencyPerformance),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const ExecutionStatsScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.show_chart),
-                      title: Text(l10n.performanceCharts),
-                      subtitle: Text(l10n.detailedCharts),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const PerformanceChartsScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.paid),
-                      title: Text(l10n.tradingPairs),
-                      subtitle: Text(l10n.manageTradingPairs),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const TradingPairsScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: Consumer(
-                        builder: (context, ref, child) {
-                          return const NotificationBadge(
-                            child: Icon(Icons.notifications),
-                            showZero: false,
-                          );
-                        },
-                      ),
-                      title: Text(l10n.alerts),
-                      subtitle: Text(l10n.configureNotifications),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const AlertsManagementScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.settings),
-                      title: const Text('Configurar Notificaciones'),
-                      subtitle: const Text('Gestionar tipos y permisos'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const NotificationSettingsScreen(),
+                            builder: (context) => const MultiTimeframeScreen(),
                           ),
                         );
                       },
@@ -818,41 +611,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) =>
-                                const FuturesPositionsScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.swap_horizontal_circle),
-                      title: const Text('Hedge Mode Trading'),
-                      subtitle: const Text(
-                          'Advanced hedge positions with LONG/SHORT'),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.purple,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'PRO',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const HedgeModeScreen(),
+                            builder: (context) => const FuturesPositionsPage(),
                           ),
                         );
                       },
@@ -892,20 +651,20 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.swap_horiz),
-                      title: const Text('Tipos de Mercado'),
-                      subtitle: const Text('Spot, Futures, Margin, Options'),
+                      leading: const Icon(Icons.flash_on),
+                      title: const Text('Scalping Tools'),
+                      subtitle: const Text('High-frequency trading interface'),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.blue,
+                          color: Colors.orange,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
-                          'DEMO',
+                          'FAST',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -917,33 +676,35 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const MarketTypeDemoScreen(),
+                            builder: (context) => const ScalpingScreen(),
                           ),
                         );
                       },
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.analytics),
-                      title: const Text('MCP Trading'),
-                      subtitle: const Text('Señales y análisis MCP'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const MCPMainScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.settings_suggest),
-                      title: const Text('Configuración del Bot'),
+                      leading: const Icon(Icons.smart_toy),
+                      title: const Text('AI Bot Config'),
                       subtitle:
-                          const Text('Configurar parámetros del bot de IA'),
-                      trailing: const Icon(Icons.chevron_right),
+                          const Text('Control y monitoreo del bot de trading'),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.orange,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'BOT',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                       onTap: () {
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
@@ -986,32 +747,37 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       ),
                     ),
                     ListTile(
-                      leading: const Icon(Icons.settings),
-                      title: Text(l10n.settings),
-                      subtitle: Text(l10n.appPreferences),
+                      leading: const Icon(Icons.notifications),
+                      title: const Text('Notification Settings'),
+                      subtitle: const Text('Gestionar tipos y permisos'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         HapticFeedback.lightImpact();
-                        // Navigate to settings
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const NotificationSettingsScreen(),
+                          ),
+                        );
                       },
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.wifi),
-                      title: const Text('WebSocket Test'),
+                      leading: const Icon(Icons.subscriptions),
+                      title: const Text('WebSocket Subscriptions'),
                       subtitle:
-                          const Text('Test real-time WebSocket connection'),
+                          const Text('Manage real-time data subscriptions'),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.green,
+                          color: Colors.blue,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
-                          'LIVE',
+                          'MCP',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 10,
@@ -1023,10 +789,52 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         HapticFeedback.lightImpact();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const WebSocketTestScreen(),
+                            builder: (context) =>
+                                const WebSocketSubscriptionScreen(),
                           ),
                         );
                       },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.science_outlined),
+                      title: const Text('Backend Integration Tests'),
+                      subtitle: const Text('Test MCP backend connectivity'),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.purple,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'DEV',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const BackendIntegrationTestScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.settings),
+                      title: Text(l10n.settings),
+                      subtitle: Text(l10n.appPreferences),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _onSettingsTap,
                     ),
                     const Divider(height: 1),
                     ListTile(

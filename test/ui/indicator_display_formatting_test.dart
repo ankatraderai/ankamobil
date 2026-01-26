@@ -226,7 +226,8 @@ void main() {
       // Property: All indicator labels should be displayed in uppercase
       final indicators = TechnicalIndicators(
         rsi: 50.0,
-        macd: const MACD(macd: 0.1, signal: 0.05, histogram: 0.05, trend: 'bullish'),
+        macd: const MACD(
+            macd: 0.1, signal: 0.05, histogram: 0.05, trend: 'bullish'),
         bollingerBands: const BollingerBands(
             upper: 50000,
             middle: 45000,

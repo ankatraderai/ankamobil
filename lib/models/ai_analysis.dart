@@ -26,7 +26,7 @@ class AiAnalysis {
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
       symbol: json['symbol'] as String? ?? '',
       entryPrice: (json['entry_price'] as num?)?.toDouble() ??
-                  (json['entry'] as num?)?.toDouble(),
+          (json['entry'] as num?)?.toDouble(),
       stopLoss: (json['stop_loss'] as num?)?.toDouble(),
       takeProfit: (json['take_profit'] as num?)?.toDouble(),
       message: json['message'] as String?,
@@ -125,10 +125,12 @@ class AiPosition {
   }
 
   /// Indica si la posición es larga (compra)
-  bool get isLong => side.toUpperCase() == 'BUY' || side.toUpperCase() == 'LONG';
+  bool get isLong =>
+      side.toUpperCase() == 'BUY' || side.toUpperCase() == 'LONG';
 
   /// Indica si la posición es corta (venta)
-  bool get isShort => side.toUpperCase() == 'SELL' || side.toUpperCase() == 'SHORT';
+  bool get isShort =>
+      side.toUpperCase() == 'SELL' || side.toUpperCase() == 'SHORT';
 
   /// Indica si está en ganancia
   bool get isProfit => pnl > 0;

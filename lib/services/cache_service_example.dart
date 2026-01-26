@@ -11,6 +11,7 @@ import '../models/strategy.dart';
 import '../models/risk_state.dart';
 import '../models/metrics.dart';
 import '../models/system_status.dart';
+import '../utils/logging_service.dart';
 
 /// Example 1: Basic usage - Save and retrieve positions
 Future<void> example1BasicUsage() async {
@@ -32,15 +33,15 @@ Future<void> example1BasicUsage() async {
 
   // Save to cache
   await cache.savePosition(position);
-  print('Position saved to cache');
+  LoggingService.info('Position saved to cache');
 
   // Retrieve from cache
   final retrieved = cache.getPosition('pos_001');
-  print('Retrieved position: ${retrieved?.symbol}');
+  LoggingService.info('Retrieved position: ${retrieved?.symbol}');
 
   // Get all positions
   final allPositions = cache.getAllPositions();
-  print('Total cached positions: ${allPositions.length}');
+  LoggingService.info('Total cached positions: ${allPositions.length}');
 }
 
 /// Example 2: Batch operations - Save multiple items at once
@@ -73,11 +74,11 @@ Future<void> example2BatchOperations() async {
 
   // Save all at once (more efficient)
   await cache.savePositions(positions);
-  print('Batch saved ${positions.length} positions');
+  LoggingService.info('Batch saved ${positions.length} positions');
 
   // Get only open positions
   final openPositions = cache.getOpenPositions();
-  print('Open positions: ${openPositions.length}');
+  LoggingService.info('Open positions: ${openPositions.length}');
 }
 
 /// Example 3: Working with trades and time-based filtering
@@ -114,11 +115,11 @@ Future<void> example3TradesAndTimeFiltering() async {
 
   // Get only recent trades (last 24h)
   final recentTrades = cache.getRecentTrades();
-  print('Recent trades (24h): ${recentTrades.length}');
+  LoggingService.info('Recent trades (24h): ${recentTrades.length}');
 
   // Get all trades
   final allTrades = cache.getAllTrades();
-  print('All cached trades: ${allTrades.length}');
+  LoggingService.info('All cached trades: ${allTrades.length}');
 }
 
 /// Example 4: Strategies with active filtering
@@ -157,11 +158,11 @@ Future<void> example4Strategies() async {
 
   // Get only active strategies
   final activeStrategies = cache.getActiveStrategies();
-  print('Active strategies: ${activeStrategies.length}');
+  LoggingService.info('Active strategies: ${activeStrategies.length}');
 
   // Get specific strategy
   final scalping = cache.getStrategy('Scalping');
-  print('Scalping win rate: ${scalping?.performance.winRate}%');
+  LoggingService.info('Scalping win rate: ${scalping?.performance.winRate}%');
 }
 
 /// Example 5: Metrics with history
@@ -182,15 +183,15 @@ Future<void> example5MetricsHistory() async {
   );
 
   await cache.saveMetrics(metrics);
-  print('Metrics saved');
+  LoggingService.info('Metrics saved');
 
   // Get current metrics
   final current = cache.getMetrics();
-  print('Current PnL: ${current?.totalPnl}');
+  LoggingService.info('Current PnL: ${current?.totalPnl}');
 
   // Get metrics history from last 24h
   final history = cache.getMetricsHistory();
-  print('Metrics history entries: ${history.length}');
+  LoggingService.info('Metrics history entries: ${history.length}');
 }
 
 /// Example 6: Risk state monitoring
@@ -216,9 +217,9 @@ Future<void> example6RiskState() async {
   await cache.saveRiskState(riskState);
 
   final cached = cache.getRiskState();
-  print('Can trade: ${cached?.canTrade()}');
-  print('Risk level: ${cached?.getRiskLevel()}%');
-  print('Available exposure: ${cached?.getAvailableExposure()}');
+  LoggingService.info('Can trade: ${cached?.canTrade()}');
+  LoggingService.info('Risk level: ${cached?.getRiskLevel()}%');
+  LoggingService.info('Available exposure: ${cached?.getAvailableExposure()}');
 }
 
 /// Example 7: System status
@@ -238,9 +239,9 @@ Future<void> example7SystemStatus() async {
   await cache.saveSystemStatus(status);
 
   final cached = cache.getSystemStatus();
-  print('System operational: ${cached?.isOperational}');
-  print('Uptime: ${cached?.uptime}');
-  print('Health: ${cached?.healthStatus}');
+  LoggingService.info('System operational: ${cached?.isOperational}');
+  LoggingService.info('Uptime: ${cached?.uptime}');
+  LoggingService.info('Health: ${cached?.healthStatus}');
 }
 
 /// Example 8: Cache freshness and sync
@@ -249,18 +250,18 @@ Future<void> example8CacheFreshness() async {
 
   // Check if cache is fresh
   final positionsFresh = cache.isCacheFresh('positions_batch');
-  print('Positions cache fresh: $positionsFresh');
+  LoggingService.info('Positions cache fresh: $positionsFresh');
 
   final metricsFresh = cache.isCacheFresh('metrics');
-  print('Metrics cache fresh: $metricsFresh');
+  LoggingService.info('Metrics cache fresh: $metricsFresh');
 
   // Check if sync is needed
   final needsSync = cache.needsSync('strategies_batch');
-  print('Strategies need sync: $needsSync');
+  LoggingService.info('Strategies need sync: $needsSync');
 
   // Get last update time
   final lastUpdate = cache.getLastUpdateTime('positions_batch');
-  print('Last positions update: $lastUpdate');
+  LoggingService.info('Last positions update: $lastUpdate');
 
   // Mark as synced after updating
   await cache.markSynced('positions_batch');
@@ -272,16 +273,16 @@ Future<void> example9CacheStats() async {
 
   final stats = cache.getCacheStats();
 
-  print('\n=== Cache Statistics ===');
-  print('Positions: ${stats['positions_count']}');
-  print('Trades: ${stats['trades_count']}');
-  print('Strategies: ${stats['strategies_count']}');
-  print('Has Risk State: ${stats['has_risk_state']}');
-  print('Has Metrics: ${stats['has_metrics']}');
-  print('Has System Status: ${stats['has_system_status']}');
-  print('Positions Fresh: ${stats['positions_fresh']}');
-  print('Metrics Fresh: ${stats['metrics_fresh']}');
-  print('Last Metrics Update: ${stats['last_metrics_update']}');
+  LoggingService.info('=== Cache Statistics ===');
+  LoggingService.info('Positions: ${stats['positions_count']}');
+  LoggingService.info('Trades: ${stats['trades_count']}');
+  LoggingService.info('Strategies: ${stats['strategies_count']}');
+  LoggingService.info('Has Risk State: ${stats['has_risk_state']}');
+  LoggingService.info('Has Metrics: ${stats['has_metrics']}');
+  LoggingService.info('Has System Status: ${stats['has_system_status']}');
+  LoggingService.info('Positions Fresh: ${stats['positions_fresh']}');
+  LoggingService.info('Metrics Fresh: ${stats['metrics_fresh']}');
+  LoggingService.info('Last Metrics Update: ${stats['last_metrics_update']}');
 }
 
 /// Example 10: Cache cleanup
@@ -290,15 +291,15 @@ Future<void> example10CacheCleanup() async {
 
   // Clean old metrics (older than 24h)
   await cache.cleanOldMetrics();
-  print('Old metrics cleaned');
+  LoggingService.info('Old metrics cleaned');
 
   // Clean all old cache (trades, expired data, etc.)
   await cache.cleanOldCache();
-  print('Old cache cleaned');
+  LoggingService.info('Old cache cleaned');
 
   // Clear specific cache
   await cache.clearPositions();
-  print('Positions cache cleared');
+  LoggingService.info('Positions cache cleared');
 
   // Clear all cache (use with caution!)
   // await cache.clearAllCache();
@@ -336,28 +337,28 @@ Future<void> example11OfflineFirstPattern() async {
 
   try {
     // Try to fetch from API
-    print('Fetching from API...');
+    LoggingService.info('Fetching from API...');
     positions = await fetchPositionsFromAPI();
 
     // Save to cache for offline use
     await cache.savePositions(positions);
-    print('Positions fetched and cached');
+    LoggingService.info('Positions fetched and cached');
   } catch (e) {
     // If API fails, use cache
-    print('API failed, using cache: $e');
+    LoggingService.warning('API failed, using cache: $e');
     positions = cache.getAllPositions();
 
     if (positions.isEmpty) {
-      print('No cached data available');
+      LoggingService.warning('No cached data available');
       return;
     }
 
-    print('Using ${positions.length} cached positions');
+    LoggingService.info('Using ${positions.length} cached positions');
   }
 
   // Use positions (from API or cache)
   for (final pos in positions) {
-    print('Position: ${pos.symbol} - ${pos.status}');
+    LoggingService.info('Position: ${pos.symbol} - ${pos.status}');
   }
 }
 
@@ -386,67 +387,67 @@ Future<void> example12SmartCaching() async {
 
   if (cache.isCacheFresh('strategies_batch')) {
     // Use cache if fresh
-    print('Using fresh cache');
+    LoggingService.info('Using fresh cache');
     strategies = cache.getAllStrategies();
   } else {
     // Fetch from API if cache is stale
-    print('Cache is stale, fetching from API');
+    LoggingService.info('Cache is stale, fetching from API');
 
     try {
       strategies = await fetchStrategiesFromAPI();
       await cache.saveStrategies(strategies);
     } catch (e) {
       // Fallback to stale cache on error
-      print('API failed, using stale cache');
+      LoggingService.warning('API failed, using stale cache: $e');
       strategies = cache.getAllStrategies();
     }
   }
 
-  print('Using ${strategies.length} strategies');
+  LoggingService.info('Using ${strategies.length} strategies');
 }
 
 /// Run all examples
 Future<void> main() async {
-  print('=== CacheService Examples ===\n');
+  LoggingService.info('=== CacheService Examples ===');
 
   try {
     await example1BasicUsage();
-    print('---\n');
+    LoggingService.info('---');
 
     await example2BatchOperations();
-    print('---\n');
+    LoggingService.info('---');
 
     await example3TradesAndTimeFiltering();
-    print('---\n');
+    LoggingService.info('---');
 
     await example4Strategies();
-    print('---\n');
+    LoggingService.info('---');
 
     await example5MetricsHistory();
-    print('---\n');
+    LoggingService.info('---');
 
     await example6RiskState();
-    print('---\n');
+    LoggingService.info('---');
 
     await example7SystemStatus();
-    print('---\n');
+    LoggingService.info('---');
 
     await example8CacheFreshness();
-    print('---\n');
+    LoggingService.info('---');
 
     await example9CacheStats();
-    print('---\n');
+    LoggingService.info('---');
 
     await example11OfflineFirstPattern();
-    print('---\n');
+    LoggingService.info('---');
 
     await example12SmartCaching();
-    print('---\n');
+    LoggingService.info('---');
 
     // Cleanup last
     await example10CacheCleanup();
   } catch (e) {
-    print('Error running examples: $e');
+    LoggingService.error('Error running examples: $e');
   }
 }
  */

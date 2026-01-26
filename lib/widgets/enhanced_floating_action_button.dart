@@ -246,13 +246,6 @@ class _EnhancedFloatingActionButtonState
       }
     });
   }
-
-  void _showFAB() {
-    setState(() {
-      _isVisible = true;
-    });
-    _mainController.forward();
-  }
 }
 
 /// Floating action model

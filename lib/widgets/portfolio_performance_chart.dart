@@ -142,7 +142,7 @@ class _PortfolioPerformanceChartState
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -158,6 +158,10 @@ class _PortfolioPerformanceChartState
                   ),
                 ),
                 const Spacer(),
+              ],
+            ),
+            Row(
+              children: [
                 _buildPeriodSelector(theme),
               ],
             ),
@@ -215,8 +219,9 @@ class _PortfolioPerformanceChartState
               ),
               child: Text(
                 entry.value,
+                maxLines: 2,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 10,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                   color: isSelected
                       ? theme.colorScheme.onPrimary
@@ -260,7 +265,7 @@ class _PortfolioPerformanceChartState
         Expanded(
           child: _buildMetricCard(
             'Total Return',
-            '${totalReturn >= 0 ? '+' : ''}\$${totalReturn.toStringAsFixed(2)}',
+            '${totalReturn >= 0 ? '+' : ''} ${totalReturn.toStringAsFixed(2)}',
             '${totalReturnPercent >= 0 ? '+' : ''}${totalReturnPercent.toStringAsFixed(2)}%',
             totalReturn >= 0 ? Colors.green : Colors.red,
           ),
@@ -282,7 +287,7 @@ class _PortfolioPerformanceChartState
         Expanded(
           child: _buildMetricCard(
             'Current Value',
-            '\$${latest.value.toStringAsFixed(2)}',
+            latest.value.toStringAsFixed(2),
             'Portfolio',
             Colors.blue,
           ),

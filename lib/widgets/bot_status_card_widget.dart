@@ -26,7 +26,6 @@ class BotStatusCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final statusColor = _getStatusColor();
     final statusText = _getStatusText();
     final statusIcon = _getStatusIcon();
@@ -465,9 +464,8 @@ class _LimitProgressBar extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: progress > 0.5
-                        ? Colors.white
-                        : colorScheme.onSurface,
+                    color:
+                        progress > 0.5 ? Colors.white : colorScheme.onSurface,
                   ),
                 ),
               ),

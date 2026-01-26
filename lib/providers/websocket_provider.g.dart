@@ -187,7 +187,7 @@ final websocketStatusProvider =
 );
 
 typedef _$WebsocketStatus = AutoDisposeNotifier<ConnectionStatus>;
-String _$websocketLatencyHash() => r'536363095c3672b0b810b83c4fbf92e850020914';
+String _$websocketLatencyHash() => r'cfd68a08ef0e48bbdae03f9e4aa15a32921ae877';
 
 /// Provider for WebSocket latency monitoring
 ///

@@ -28,7 +28,7 @@ class DataFlowPerformanceWidget extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -45,6 +45,10 @@ class DataFlowPerformanceWidget extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                 ),
+              ],
+            ),
+            Row(
+              children: [
                 const Spacer(),
                 _buildConnectionIndicator(connectionState),
               ],
@@ -340,6 +344,8 @@ class DataFlowPerformanceWidget extends ConsumerWidget {
         return Colors.green;
       case WebSocketConnectionState.connecting:
         return Colors.orange;
+      case WebSocketConnectionState.unavailable:
+        return Colors.grey;
       case WebSocketConnectionState.error:
       case WebSocketConnectionState.disconnected:
         return Colors.red;
@@ -352,6 +358,8 @@ class DataFlowPerformanceWidget extends ConsumerWidget {
         return Icons.wifi;
       case WebSocketConnectionState.connecting:
         return Icons.wifi_find;
+      case WebSocketConnectionState.unavailable:
+        return Icons.cloud_off;
       case WebSocketConnectionState.error:
         return Icons.wifi_off;
       case WebSocketConnectionState.disconnected:
@@ -385,20 +393,41 @@ class CompactDataFlowIndicator extends ConsumerWidget {
   }
 }
 
-/// Performance monitoring dialog
+/// Performance monitoring dialog - TikTok style full-screen modal
 class DataFlowPerformanceDialog extends ConsumerWidget {
   const DataFlowPerformanceDialog({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Dialog(
-      child: Container(
-        width: 400,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+    final screenHeight = MediaQuery.of(context).size.height;
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    return Container(
+      height: screenHeight - topPadding,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Drag handle
+          Container(
+            margin: const EdgeInsets.only(top: 12, bottom: 8),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.grey[400],
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          // Header
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
               children: [
                 const Icon(Icons.analytics),
                 const SizedBox(width: 8),
@@ -415,17 +444,27 @@ class DataFlowPerformanceDialog extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            const DataFlowPerformanceWidget(showDetails: true),
-          ],
-        ),
+          ),
+          const Divider(),
+          // Content
+          const Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(16),
+              child: DataFlowPerformanceWidget(showDetails: true),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   static void show(BuildContext context) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      isDismissible: true,
+      enableDrag: true,
       builder: (context) => const DataFlowPerformanceDialog(),
     );
   }

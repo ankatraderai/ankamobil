@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/stop_loss_order.dart';
+import '../models/trailing_stop_template.dart';
 import '../providers/stop_loss_provider.dart';
+import '../providers/trailing_stop_template_provider.dart';
 import '../widgets/stop_loss_order_card.dart';
 import '../widgets/stop_loss_form.dart';
 import '../widgets/stop_loss_analytics_widget.dart';
-import '../utils/error_handler.dart';
+import '../widgets/trailing_stop_widgets.dart';
+import '../widgets/error_display.dart';
 
 /// Advanced Stop-Loss Management Screen
 ///
@@ -215,10 +218,36 @@ class _StopLossManagementScreenState
                 final order = filteredOrders[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: StopLossOrderCard(
-                    order: order,
-                    onUpdate: () => _showUpdateDialog(order),
-                    onCancel: () => _cancelOrder(order.id),
+                  child: Column(
+                    children: [
+                      StopLossOrderCard(
+                        order: order,
+                        onUpdate: () => _showUpdateDialog(order),
+                        onCancel: () => _cancelOrder(order.id),
+                      ),
+                      // NEW - Task 20.4: Add trailing stop status monitoring
+                      if (order.type == StopLossType.trailing &&
+                          order.status == StopLossStatus.pending)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: TrailingStopStatusCard(
+                            positionId: order.id,
+                          ),
+                        ),
+                      // NEW - Task 20.3: Add template application button
+                      if (order.status == StopLossStatus.pending)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _showApplyTemplateDialog(order),
+                              icon: const Icon(Icons.bookmark_add),
+                              label: const Text('Apply Template'),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },
@@ -389,131 +418,42 @@ class _StopLossManagementScreenState
   }
 
   Widget _buildTemplatesTab(StopLossState stopLossState) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Stop-Loss Templates',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Use templates for quick stop-loss creation with predefined settings.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.outline,
-                ),
-          ),
-          const SizedBox(height: 24),
-
-          // Built-in Templates
-          if (stopLossState.builtInTemplates.isNotEmpty) ...[
-            Text(
-              'Built-in Templates',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            ...stopLossState.builtInTemplates
-                .map((template) => _buildTemplateCard(template)),
-            const SizedBox(height: 24),
-          ],
-
-          // Custom Templates
-          Row(
+    // NEW - Task 20.1: Integrate TrailingStopTemplateList
+    // NEW - Task 20.2: Add template creation dialog
+    return Column(
+      children: [
+        // Header with create button
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
             children: [
+              Icon(
+                Icons.bookmark_outline,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
               Text(
-                'Custom Templates',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                'Trailing Stop Templates',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
               ),
               const Spacer(),
-              TextButton.icon(
-                onPressed: () => _showCreateTemplateDialog(),
-                icon: const Icon(Icons.add, size: 16),
+              FilledButton.icon(
+                onPressed: _showCreateTemplateDialog,
+                icon: const Icon(Icons.add),
                 label: const Text('Create Template'),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          if (stopLossState.customTemplates.isEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.bookmark_outline,
-                      size: 48,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'No Custom Templates',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Create custom templates for your trading strategies',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            ...stopLossState.customTemplates
-                .map((template) => _buildTemplateCard(template)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTemplateCard(StopLossTemplate template) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: template.isBuiltIn
-              ? Colors.blue.withValues(alpha: 0.2)
-              : Colors.purple.withValues(alpha: 0.2),
-          child: Icon(
-            _getTemplateIcon(template.type),
-            color: template.isBuiltIn ? Colors.blue : Colors.purple,
+        ),
+        // Templates list
+        const Expanded(
+          child: TrailingStopTemplateList(
+            exchange: 'kucoin',
           ),
         ),
-        title: Text(template.name),
-        subtitle: Text(template.description),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (template.isBuiltIn)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.blue.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text(
-                  'Built-in',
-                  style: TextStyle(fontSize: 10, color: Colors.blue),
-                ),
-              ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right),
-          ],
-        ),
-        onTap: () => _useTemplate(template),
-      ),
+      ],
     );
   }
 
@@ -553,23 +493,6 @@ class _StopLossManagementScreenState
     }
 
     return filtered;
-  }
-
-  IconData _getTemplateIcon(StopLossType type) {
-    switch (type) {
-      case StopLossType.fixed:
-        return Icons.gps_fixed;
-      case StopLossType.trailing:
-        return Icons.trending_up;
-      case StopLossType.percentage:
-        return Icons.percent;
-      case StopLossType.atr:
-        return Icons.show_chart;
-      case StopLossType.volatility:
-        return Icons.waves;
-      case StopLossType.timeBasedTrailing:
-        return Icons.schedule;
-    }
   }
 
   void _handleMenuAction(String action) async {
@@ -673,30 +596,23 @@ class _StopLossManagementScreenState
   }
 
   void _showCreateTemplateDialog() {
-    // This would show a dialog to create a custom template
+    // NEW - Task 20.2: Show template creation dialog
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Create Custom Template'),
-        content: const Text('Create template dialog would go here'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Create'),
-          ),
-        ],
+      builder: (context) => const TemplateFormDialog(
+        exchange: 'kucoin',
       ),
     );
   }
 
-  void _useTemplate(StopLossTemplate template) {
-    // Switch to create tab and pre-fill with template
-    _tabController.animateTo(1);
-    // The form would be pre-filled with template data
+  void _showApplyTemplateDialog(AdvancedStopLossOrder order) {
+    // NEW - Task 20.3: Show template selection dialog
+    showDialog(
+      context: context,
+      builder: (context) => _ApplyTemplateDialog(
+        order: order,
+      ),
+    );
   }
 
   Future<bool> _showConfirmDialog(String title, String message) async {
@@ -719,5 +635,231 @@ class _StopLossManagementScreenState
     );
 
     return result ?? false;
+  }
+}
+
+/// Dialog for applying a template to a position
+///
+/// Requirements: 3.5
+class _ApplyTemplateDialog extends ConsumerStatefulWidget {
+  final AdvancedStopLossOrder order;
+
+  const _ApplyTemplateDialog({
+    required this.order,
+  });
+
+  @override
+  ConsumerState<_ApplyTemplateDialog> createState() =>
+      _ApplyTemplateDialogState();
+}
+
+class _ApplyTemplateDialogState extends ConsumerState<_ApplyTemplateDialog> {
+  String? _selectedTemplateId;
+  bool _isApplying = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final templatesAsync = ref.watch(trailingStopTemplateControllerProvider);
+
+    return AlertDialog(
+      title: const Text('Apply Template'),
+      content: templatesAsync.when(
+        data: (templates) {
+          if (templates.isEmpty) {
+            return const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.bookmark_border, size: 48),
+                SizedBox(height: 16),
+                Text('No templates available'),
+                Text(
+                  'Create a template first',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
+            );
+          }
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Select a template to apply to ${widget.order.symbol}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedTemplateId,
+                decoration: const InputDecoration(
+                  labelText: 'Template',
+                  prefixIcon: Icon(Icons.bookmark),
+                ),
+                items: templates.map((template) {
+                  return DropdownMenuItem(
+                    value: template.id,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(template.name),
+                        if (template.description != null)
+                          Text(
+                            template.description!,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _selectedTemplateId = value;
+                  });
+                },
+              ),
+              if (_selectedTemplateId != null) ...[
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 8),
+                Text(
+                  'Template Details',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (context) {
+                    final template = templates.firstWhere(
+                      (t) => t.id == _selectedTemplateId,
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDetailRow(
+                          'Trail Amount',
+                          '${template.trailAmount.toStringAsFixed(2)}${template.trailType == TrailType.percentage ? '%' : ''}',
+                        ),
+                        _buildDetailRow(
+                          'Trail Type',
+                          template.trailType.displayName,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ],
+          );
+        },
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        error: (error, stack) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error, color: Colors.red, size: 48),
+            const SizedBox(height: 16),
+            Text('Error loading templates: $error'),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isApplying ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _isApplying || _selectedTemplateId == null
+              ? null
+              : _applyTemplate,
+          child: _isApplying
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Apply'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _applyTemplate() async {
+    if (_selectedTemplateId == null) return;
+
+    setState(() {
+      _isApplying = true;
+    });
+
+    try {
+      final success = await ref.read(
+        applyTemplateToPositionProvider(
+          templateId: _selectedTemplateId!,
+          positionId: widget.order.id,
+          symbol: widget.order.symbol,
+          entryPrice: widget.order.triggerPrice,
+        ).future,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pop();
+
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Template applied successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          // Refresh stop loss orders
+          ref.read(stopLossProvider.notifier).refresh();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Failed to apply template'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isApplying = false;
+        });
+      }
+    }
   }
 }

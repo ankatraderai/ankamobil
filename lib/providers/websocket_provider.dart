@@ -59,8 +59,7 @@ class WebsocketConnectionState extends _$WebsocketConnectionState {
   bool get isConnected => state == WebSocketConnectionState.connected;
 
   /// Check if currently connecting
-  bool get isConnecting =>
-      state == WebSocketConnectionState.connecting;
+  bool get isConnecting => state == WebSocketConnectionState.connecting;
 
   /// Check if in error state
   bool get hasError => state == WebSocketConnectionState.error;
@@ -228,8 +227,9 @@ enum ConnectionStatusColor {
 @riverpod
 class WebsocketLatency extends _$WebsocketLatency {
   Timer? _pingTimer;
-  final List<int> _latencyHistory = [];
-  static const int _historySize = 10;
+  // Note: _latencyHistory and _historySize are reserved for future latency tracking feature
+  // final List<int> _latencyHistory = [];
+  // static const int _historySize = 10;
 
   @override
   LatencyStats build() {
@@ -260,21 +260,22 @@ class WebsocketLatency extends _$WebsocketLatency {
     // });
   }
 
-  void _updateLatency(int latency) {
-    _latencyHistory.add(latency);
-    if (_latencyHistory.length > _historySize) {
-      _latencyHistory.removeAt(0);
-    }
+  // TODO: Re-enable when latency monitoring is implemented
+  // void _updateLatency(int latency) {
+  //   _latencyHistory.add(latency);
+  //   if (_latencyHistory.length > _historySize) {
+  //     _latencyHistory.removeAt(0);
+  //   }
 
-    if (_latencyHistory.isNotEmpty) {
-      state = LatencyStats(
-        current: latency,
-        average: _latencyHistory.reduce((a, b) => a + b) ~/ _latencyHistory.length,
-        min: _latencyHistory.reduce((a, b) => a < b ? a : b),
-        max: _latencyHistory.reduce((a, b) => a > b ? a : b),
-      );
-    }
-  }
+  //   if (_latencyHistory.isNotEmpty) {
+  //     state = LatencyStats(
+  //       current: latency,
+  //       average: _latencyHistory.reduce((a, b) => a + b) ~/ _latencyHistory.length,
+  //       min: _latencyHistory.reduce((a, b) => a < b ? a : b),
+  //       max: _latencyHistory.reduce((a, b) => a > b ? a : b),
+  //     );
+  //   }
+  // }
 }
 
 /// WebSocket latency statistics

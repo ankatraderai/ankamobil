@@ -99,9 +99,7 @@ class PriceHeaderWidget extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isPositive
-                          ? Icons.arrow_upward
-                          : Icons.arrow_downward,
+                      isPositive ? Icons.arrow_upward : Icons.arrow_downward,
                       size: 16,
                       color: changeColor,
                     ),

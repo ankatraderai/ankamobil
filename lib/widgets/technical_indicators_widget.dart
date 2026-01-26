@@ -152,7 +152,8 @@ class TechnicalIndicatorsWidget extends StatelessWidget {
   }
 
   Color _getRsiColor(RsiData rsi) {
-    if (rsi.isOversold) return const Color(0xFF10B981); // Green (buy opportunity)
+    if (rsi.isOversold)
+      return const Color(0xFF10B981); // Green (buy opportunity)
     if (rsi.isOverbought) return const Color(0xFFEF4444); // Red (sell signal)
     return const Color(0xFF6B7280); // Gray (neutral)
   }

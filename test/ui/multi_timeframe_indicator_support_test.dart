@@ -103,8 +103,8 @@ void main() {
         ),
         '1h': TechnicalIndicators(
           rsi: 65.0,
-          macd:
-              const MACD(macd: -0.2, signal: -0.1, histogram: -0.1, trend: 'bearish'),
+          macd: const MACD(
+              macd: -0.2, signal: -0.1, histogram: -0.1, trend: 'bearish'),
           bollingerBands: const BollingerBands(
               upper: 52000,
               middle: 47000,

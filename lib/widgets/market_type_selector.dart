@@ -15,7 +15,7 @@ import '../models/market_type.dart';
 /// MarketTypeSelector(
 ///   selectedType: MarketType.futures,
 ///   onChanged: (type) {
-///     print('Selected: ${type.displayName}');
+///     // Log: 'Selected: ${type.displayName}'
 ///   },
 ///   showAllTypes: true, // Shows all 4 market types
 /// );
@@ -171,7 +171,7 @@ class MarketTypeChips extends StatelessWidget {
 ///   selectedType: MarketType.margin,
 ///   onChanged: (type) {
 ///     if (type != null) {
-///       print('Selected: ${type.displayName}');
+///       // Log: 'Selected: ${type.displayName}'
 ///     }
 ///   },
 ///   showAllTypes: true,

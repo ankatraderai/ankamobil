@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'dart:math';
 
-
 void main() {
   group('Authorization Header Injection Tests', () {
     final random = Random();

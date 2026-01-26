@@ -32,11 +32,13 @@ class RiskService {
     try {
       developer.log('Fetching risk limits...', name: 'RiskService');
 
-      final response = await _apiClient.get<Map<String, dynamic>>('$_basePath/limits');
+      final response =
+          await _apiClient.get<Map<String, dynamic>>('$_basePath/limits');
 
       if (response['success'] == true && response['data'] != null) {
         final limits = RiskLimitsModel.fromJson(response['data']);
-        developer.log('Risk limits retrieved successfully', name: 'RiskService');
+        developer.log('Risk limits retrieved successfully',
+            name: 'RiskService');
         return limits;
       }
 
@@ -45,7 +47,8 @@ class RiskService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting risk limits: $e', name: 'RiskService', error: e);
+      developer.log('Error getting risk limits: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -88,7 +91,8 @@ class RiskService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error updating risk limits: $e', name: 'RiskService', error: e);
+      developer.log('Error updating risk limits: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -107,11 +111,13 @@ class RiskService {
     try {
       developer.log('Fetching exposure information...', name: 'RiskService');
 
-      final response = await _apiClient.get<Map<String, dynamic>>('$_basePath/exposure');
+      final response =
+          await _apiClient.get<Map<String, dynamic>>('$_basePath/exposure');
 
       if (response['success'] == true && response['data'] != null) {
         final exposure = ExposureInfo.fromJson(response['data']);
-        developer.log('Exposure information retrieved successfully', name: 'RiskService');
+        developer.log('Exposure information retrieved successfully',
+            name: 'RiskService');
         return exposure;
       }
 
@@ -120,7 +126,8 @@ class RiskService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting exposure: $e', name: 'RiskService', error: e);
+      developer.log('Error getting exposure: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -141,11 +148,13 @@ class RiskService {
     try {
       developer.log('Fetching Risk Sentinel state...', name: 'RiskService');
 
-      final response = await _apiClient.get<Map<String, dynamic>>('$_basePath/sentinel/state');
+      final response = await _apiClient
+          .get<Map<String, dynamic>>('$_basePath/sentinel/state');
 
       if (response['success'] == true && response['data'] != null) {
         final state = RiskState.fromJson(response['data']);
-        developer.log('Risk Sentinel state retrieved successfully', name: 'RiskService');
+        developer.log('Risk Sentinel state retrieved successfully',
+            name: 'RiskService');
         return state;
       }
 
@@ -154,7 +163,8 @@ class RiskService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting Risk Sentinel state: $e', name: 'RiskService', error: e);
+      developer.log('Error getting Risk Sentinel state: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -183,7 +193,8 @@ class RiskService {
       );
 
       if (response['success'] == true) {
-        developer.log('Kill switch activated successfully', name: 'RiskService');
+        developer.log('Kill switch activated successfully',
+            name: 'RiskService');
         return true;
       }
 
@@ -192,7 +203,8 @@ class RiskService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error activating kill switch: $e', name: 'RiskService', error: e);
+      developer.log('Error activating kill switch: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -214,7 +226,8 @@ class RiskService {
       );
 
       if (response['success'] == true) {
-        developer.log('Kill switch deactivated successfully', name: 'RiskService');
+        developer.log('Kill switch deactivated successfully',
+            name: 'RiskService');
         return true;
       }
 
@@ -223,7 +236,8 @@ class RiskService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error deactivating kill switch: $e', name: 'RiskService', error: e);
+      developer.log('Error deactivating kill switch: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -251,7 +265,8 @@ class RiskService {
       final limits = await getRiskLimits();
 
       if (!limits.canTrade) {
-        developer.log('Trading is not allowed: ${limits.limitReason}', name: 'RiskService');
+        developer.log('Trading is not allowed: ${limits.limitReason}',
+            name: 'RiskService');
         return false;
       }
 
@@ -293,7 +308,8 @@ class RiskService {
       developer.log('Available capacity: \$$available', name: 'RiskService');
       return available;
     } catch (e) {
-      developer.log('Error getting available capacity: $e', name: 'RiskService', error: e);
+      developer.log('Error getting available capacity: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -317,7 +333,8 @@ class RiskService {
       developer.log('Risk mode: $mode', name: 'RiskService');
       return mode;
     } catch (e) {
-      developer.log('Error getting risk mode: $e', name: 'RiskService', error: e);
+      developer.log('Error getting risk mode: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }
@@ -343,7 +360,8 @@ class RiskService {
       developer.log('Kill switch active: $active', name: 'RiskService');
       return active;
     } catch (e) {
-      developer.log('Error checking kill switch: $e', name: 'RiskService', error: e);
+      developer.log('Error checking kill switch: $e',
+          name: 'RiskService', error: e);
       rethrow;
     }
   }

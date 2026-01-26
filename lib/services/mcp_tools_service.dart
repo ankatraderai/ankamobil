@@ -787,13 +787,30 @@ class MCPToolsService {
 
   /// Get portfolio analysis
   ///
-  /// Returns: Portfolio analysis with metrics
-  Future<Map<String, dynamic>> getPortfolioAnalysis() async {
+  /// Returns: Portfolio with advanced metrics
+  Future<Map<String, dynamic>> getPortfolioAnalysis({
+    String exchange = 'kucoin',
+  }) async {
     try {
-      return await _mcpService.callTool(
-        toolName: 'get_portfolio_analysis',
+      // Get basic portfolio
+      final portfolio = await _mcpService.callTool(
+        toolName: 'get_portfolio',
         arguments: {},
       );
+
+      // Get advanced metrics
+      final metrics = await _mcpService.callTool(
+        toolName: 'get_advanced_portfolio_metrics',
+        arguments: {
+          'exchange': exchange,
+        },
+      );
+
+      // Combine results
+      return {
+        ...portfolio,
+        ...metrics,
+      };
     } catch (e) {
       developer.log(
         'Failed to get portfolio analysis - $e',
@@ -831,14 +848,18 @@ class MCPToolsService {
     }
   }
 
-  /// Get current risk state
+  /// Get current risk state and metrics
   ///
   /// Returns: Current risk metrics and limits
-  Future<Map<String, dynamic>> getRiskState() async {
+  Future<Map<String, dynamic>> getRiskState({
+    String exchange = 'kucoin',
+  }) async {
     try {
       return await _mcpService.callTool(
-        toolName: 'get_risk_state',
-        arguments: {},
+        toolName: 'get_portfolio_risk_metrics',
+        arguments: {
+          'exchange': exchange,
+        },
       );
     } catch (e) {
       developer.log(

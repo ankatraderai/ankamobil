@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/firebase_messaging_provider.dart';
-import '../services/notification_integration_service.dart';
+import '../providers/services_provider.dart';
 import '../models/push_notification.dart';
 
-/// Pantalla de configuración de notificaciones push
+/// Notification Settings Screen
+///
+/// Provides comprehensive notification configuration:
+/// - Enable/disable notifications
+/// - Configure notification preferences by type
+/// - Test notifications
+/// - Manage topic subscriptions
+/// - Track notification events
+///
+/// Requirements: 4.1-4.7
 class NotificationSettingsScreen extends ConsumerStatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -131,6 +140,10 @@ class _NotificationSettingsScreenState
 
           // Topics suscritos
           _buildSubscribedTopics(subscribedTopics),
+          const SizedBox(height: 24),
+
+          // NEW - Task 21.4: Notification history (Requirement 4.6)
+          _buildNotificationHistory(),
           const SizedBox(height: 24),
 
           // Botones de acción
@@ -401,6 +414,148 @@ class _NotificationSettingsScreenState
     );
   }
 
+  Widget _buildNotificationHistory() {
+    final notificationsState = ref.watch(notificationsProvider);
+    final notificationsList = notificationsState.notifications;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.history,
+                  color: Theme.of(context).primaryColor,
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Historial de Notificaciones',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (notificationsList.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.notifications_none,
+                        size: 48,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'No hay notificaciones recientes',
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Column(
+                children: notificationsList.take(5).map((notification) {
+                  return ListTile(
+                    leading: Icon(
+                      _getNotificationIcon(notification.type),
+                      color: _getNotificationColor(notification.type),
+                    ),
+                    title: Text(
+                      notification.title,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    subtitle: Text(
+                      notification.body,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Text(
+                      _formatTimestamp(notification.timestamp),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            if (notificationsList.length > 5)
+              TextButton(
+                onPressed: () {
+                  // Navigate to full notification history
+                  Navigator.pushNamed(context, '/notifications');
+                },
+                child: const Text('Ver todas las notificaciones'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _getNotificationIcon(NotificationType type) {
+    switch (type) {
+      case NotificationType.priceAlert:
+        return Icons.monetization_on;
+      case NotificationType.tradeExecution:
+        return Icons.trending_up;
+      case NotificationType.marketUpdate:
+        return Icons.show_chart;
+      case NotificationType.positionUpdate:
+        return Icons.account_balance_wallet;
+      case NotificationType.accountUpdate:
+        return Icons.account_circle;
+      case NotificationType.systemAlert:
+        return Icons.warning;
+      case NotificationType.promotion:
+        return Icons.local_offer;
+      case NotificationType.general:
+        return Icons.notifications;
+    }
+  }
+
+  Color _getNotificationColor(NotificationType type) {
+    switch (type) {
+      case NotificationType.priceAlert:
+        return Colors.orange;
+      case NotificationType.tradeExecution:
+        return Colors.green;
+      case NotificationType.marketUpdate:
+        return Colors.blue;
+      case NotificationType.positionUpdate:
+        return Colors.purple;
+      case NotificationType.accountUpdate:
+        return Colors.teal;
+      case NotificationType.systemAlert:
+        return Colors.red;
+      case NotificationType.promotion:
+        return Colors.pink;
+      case NotificationType.general:
+        return Colors.grey;
+    }
+  }
+
+  String _formatTimestamp(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inSeconds < 60) {
+      return 'Ahora';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes}m';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours}h';
+    } else {
+      return '${difference.inDays}d';
+    }
+  }
+
   Widget _buildActionButtons() {
     return Column(
       children: [
@@ -428,14 +583,51 @@ class _NotificationSettingsScreenState
   Future<void> _toggleTopicSubscription(String topic, bool subscribe) async {
     try {
       final topicsNotifier = ref.read(subscribedTopicsProvider.notifier);
+      final fcmToken = ref.read(fcmTokenProvider).value;
+
+      if (fcmToken == null) {
+        throw Exception('Token FCM no disponible');
+      }
+
+      // NEW - Task 21.4: Use MCP service for topic management (Requirement 4.5)
+      final mcpService = ref.read(mcpServiceProvider);
 
       if (subscribe) {
+        await mcpService.subscribeToNotificationTopic(
+          token: fcmToken,
+          topic: topic,
+        );
         await topicsNotifier.subscribe(topic);
       } else {
+        await mcpService.unsubscribeFromNotificationTopic(
+          token: fcmToken,
+          topic: topic,
+        );
         await topicsNotifier.unsubscribe(topic);
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              subscribe ? '✓ Suscrito a $topic' : '✓ Desuscrito de $topic',
+            ),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+          ),
+        );
       }
     } catch (e) {
       setState(() => _error = 'Error al gestionar suscripción: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
     }
   }
 
@@ -451,30 +643,60 @@ class _NotificationSettingsScreenState
         throw Exception('Token FCM no disponible');
       }
 
-      // Usar el servicio de integración
-      final integrationService = NotificationIntegrationService();
+      // NEW - Task 21.2: Use MCP service for backend configuration
+      final mcpService = ref.read(mcpServiceProvider);
 
-      // Registrar token
-      await integrationService.registerFCMToken(fcmToken);
-
-      // Configurar notificaciones en el backend
-      await integrationService.configureBackendNotifications(
+      // Configure notifications via MCP tool (Requirement 4.2)
+      await mcpService.configureNotifications(
         fcmServerKey:
-            'YOUR_FCM_SERVER_KEY', // Esto debería venir de configuración
+            'YOUR_FCM_SERVER_KEY', // TODO: Get from secure configuration
         enabled: true,
-        enabledTopics: _getEnabledTopics(),
       );
+
+      // Set notification preferences via MCP tool (Requirement 4.3)
+      final preferences = {
+        'price_alerts': _priceAlertsEnabled,
+        'trade_execution': _tradeExecutionEnabled,
+        'market_updates': _marketUpdatesEnabled,
+        'position_updates': _positionUpdatesEnabled,
+        'account_updates': _accountUpdatesEnabled,
+        'system_alerts': _systemAlertsEnabled,
+        'ai_notifications': _aiNotificationsEnabled,
+      };
+
+      await mcpService.updateNotificationPreferences(
+        token: fcmToken,
+        preferences: preferences,
+      );
+
+      // Subscribe to enabled topics (Requirement 4.5)
+      for (final topic in _getEnabledTopics()) {
+        await mcpService.subscribeToNotificationTopic(
+          token: fcmToken,
+          topic: topic,
+        );
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Notificaciones configuradas correctamente'),
             backgroundColor: Colors.green,
+            duration: Duration(seconds: 3),
           ),
         );
       }
     } catch (e) {
       setState(() => _error = 'Error al configurar notificaciones: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
     } finally {
       setState(() => _isLoading = false);
     }
@@ -493,41 +715,77 @@ class _NotificationSettingsScreenState
   }
 
   Future<void> _testNotification() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
     try {
-      // Usar el servicio de integración para enviar notificación de prueba
-      final integrationService = NotificationIntegrationService();
-      await integrationService.sendTestNotification();
+      // NEW - Task 21.3: Use MCP service for test notification (Requirement 4.4)
+      final mcpService = ref.read(mcpServiceProvider);
+      final fcmToken = ref.read(fcmTokenProvider).value;
+
+      if (fcmToken == null) {
+        throw Exception('Token FCM no disponible');
+      }
+
+      await mcpService.sendTestNotification(fcmToken);
+
+      // Track notification sent (Requirement 4.6)
+      await mcpService.trackNotificationReceived(
+        notificationId: 'test_${DateTime.now().millisecondsSinceEpoch}',
+        type: 'test',
+        timestamp: DateTime.now(),
+        opened: false,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Notificación de prueba enviada desde el backend'),
-            backgroundColor: Colors.blue,
+            content: Text('✓ Notificación de prueba enviada correctamente'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 3),
           ),
         );
       }
     } catch (e) {
       // Fallback: crear notificación local
-      final notifier = ref.read(notificationsProvider.notifier);
-      final testNotification = PushNotification(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        title: 'Notificación de Prueba',
-        body:
-            'Esta es una notificación de prueba para verificar que el sistema funciona correctamente.',
-        timestamp: DateTime.now(),
-        type: NotificationType.systemAlert,
-      );
-
-      notifier.addNotification(testNotification);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Notificación de prueba local enviada'),
-            backgroundColor: Colors.orange,
-          ),
+      try {
+        final notifier = ref.read(notificationsProvider.notifier);
+        final testNotification = PushNotification(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          title: 'Notificación de Prueba (Local)',
+          body:
+              'Esta es una notificación de prueba local. El backend no está disponible.',
+          timestamp: DateTime.now(),
+          type: NotificationType.systemAlert,
         );
+
+        notifier.addNotification(testNotification);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('⚠ Notificación de prueba local enviada'),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      } catch (localError) {
+        setState(() => _error = 'Error al enviar notificación: $localError');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error: $localError'),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 5),
+            ),
+          );
+        }
       }
+    } finally {
+      setState(() => _isLoading = false);
     }
   }
 }

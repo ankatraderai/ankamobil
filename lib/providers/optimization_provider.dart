@@ -338,7 +338,8 @@ int estimatedCombinations(EstimatedCombinationsRef ref) {
   }
 
   // For random/bayesian, use max_iterations if set
-  if (config.optimizationMethod != 'grid_search' && config.maxIterations != null) {
+  if (config.optimizationMethod != 'grid_search' &&
+      config.maxIterations != null) {
     return config.maxIterations! < total ? config.maxIterations! : total;
   }
 

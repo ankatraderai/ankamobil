@@ -146,7 +146,8 @@ void main() {
         (WidgetTester tester) async {
       // Property: Invalid MACD values should be handled gracefully
       final invalidMACDs = [
-        const MACD(macd: double.nan, signal: 0.1, histogram: 0.05, trend: 'bullish'),
+        const MACD(
+            macd: double.nan, signal: 0.1, histogram: 0.05, trend: 'bullish'),
         const MACD(
             macd: 0.1,
             signal: double.infinity,

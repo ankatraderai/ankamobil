@@ -195,22 +195,22 @@ class Metrics {
     if (identical(this, other)) return true;
 
     return other is Metrics &&
-      other.totalTrades == totalTrades &&
-      other.winningTrades == winningTrades &&
-      other.losingTrades == losingTrades &&
-      other.winRate == winRate &&
-      other.totalPnl == totalPnl &&
-      other.dailyPnl == dailyPnl &&
-      other.weeklyPnl == weeklyPnl &&
-      other.monthlyPnl == monthlyPnl &&
-      other.avgWin == avgWin &&
-      other.avgLoss == avgLoss &&
-      other.profitFactor == profitFactor &&
-      other.sharpeRatio == sharpeRatio &&
-      other.maxDrawdown == maxDrawdown &&
-      other.activePositions == activePositions &&
-      other.avgLatencyMs == avgLatencyMs &&
-      other.avgSlippagePct == avgSlippagePct;
+        other.totalTrades == totalTrades &&
+        other.winningTrades == winningTrades &&
+        other.losingTrades == losingTrades &&
+        other.winRate == winRate &&
+        other.totalPnl == totalPnl &&
+        other.dailyPnl == dailyPnl &&
+        other.weeklyPnl == weeklyPnl &&
+        other.monthlyPnl == monthlyPnl &&
+        other.avgWin == avgWin &&
+        other.avgLoss == avgLoss &&
+        other.profitFactor == profitFactor &&
+        other.sharpeRatio == sharpeRatio &&
+        other.maxDrawdown == maxDrawdown &&
+        other.activePositions == activePositions &&
+        other.avgLatencyMs == avgLatencyMs &&
+        other.avgSlippagePct == avgSlippagePct;
   }
 
   @override

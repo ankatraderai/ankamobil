@@ -561,8 +561,6 @@ class ExceptionFactory {
   }
 }
 
-
-
 class _UnknownException extends TradingApiException {
   const _UnknownException(super.message, {super.originalError});
 }

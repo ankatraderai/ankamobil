@@ -38,7 +38,8 @@ class ExecutionService {
 
       if (response['success'] == true && response['data'] != null) {
         final stats = LatencyStats.fromJson(response['data']);
-        developer.log('Latency stats retrieved successfully', name: 'ExecutionService');
+        developer.log('Latency stats retrieved successfully',
+            name: 'ExecutionService');
         return stats;
       }
 
@@ -47,7 +48,8 @@ class ExecutionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting latency stats: $e', name: 'ExecutionService', error: e);
+      developer.log('Error getting latency stats: $e',
+          name: 'ExecutionService', error: e);
       rethrow;
     }
   }
@@ -66,7 +68,8 @@ class ExecutionService {
   /// ```
   Future<ExecutionHistory> getExecutionHistory({int limit = 50}) async {
     try {
-      developer.log('Fetching execution history (limit: $limit)...', name: 'ExecutionService');
+      developer.log('Fetching execution history (limit: $limit)...',
+          name: 'ExecutionService');
 
       final response = await _apiClient.get<Map<String, dynamic>>(
         '$_basePath/history',
@@ -75,7 +78,8 @@ class ExecutionService {
 
       if (response['success'] == true && response['data'] != null) {
         final history = ExecutionHistory.fromJson(response['data']);
-        developer.log('Execution history retrieved successfully', name: 'ExecutionService');
+        developer.log('Execution history retrieved successfully',
+            name: 'ExecutionService');
         return history;
       }
 
@@ -84,7 +88,8 @@ class ExecutionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting execution history: $e', name: 'ExecutionService', error: e);
+      developer.log('Error getting execution history: $e',
+          name: 'ExecutionService', error: e);
       rethrow;
     }
   }
@@ -110,7 +115,8 @@ class ExecutionService {
 
       if (response['success'] == true && response['data'] != null) {
         final queue = ExecutionQueue.fromJson(response['data']);
-        developer.log('Execution queue retrieved successfully', name: 'ExecutionService');
+        developer.log('Execution queue retrieved successfully',
+            name: 'ExecutionService');
         return queue;
       }
 
@@ -119,7 +125,8 @@ class ExecutionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting execution queue: $e', name: 'ExecutionService', error: e);
+      developer.log('Error getting execution queue: $e',
+          name: 'ExecutionService', error: e);
       rethrow;
     }
   }
@@ -137,7 +144,8 @@ class ExecutionService {
   /// ```
   Future<ExecutionPerformance> getExecutionPerformance() async {
     try {
-      developer.log('Fetching execution performance...', name: 'ExecutionService');
+      developer.log('Fetching execution performance...',
+          name: 'ExecutionService');
 
       final response = await _apiClient.get<Map<String, dynamic>>(
         '$_basePath/performance',
@@ -145,7 +153,8 @@ class ExecutionService {
 
       if (response['success'] == true && response['data'] != null) {
         final performance = ExecutionPerformance.fromJson(response['data']);
-        developer.log('Execution performance retrieved successfully', name: 'ExecutionService');
+        developer.log('Execution performance retrieved successfully',
+            name: 'ExecutionService');
         return performance;
       }
 
@@ -154,7 +163,8 @@ class ExecutionService {
         code: 'INVALID_RESPONSE',
       );
     } catch (e) {
-      developer.log('Error getting execution performance: $e', name: 'ExecutionService', error: e);
+      developer.log('Error getting execution performance: $e',
+          name: 'ExecutionService', error: e);
       rethrow;
     }
   }
@@ -199,7 +209,8 @@ class ExecutionService {
 
       if (response['success'] == true && response['data'] != null) {
         final result = MetricsExportResult.fromJson(response['data']);
-        developer.log('Metrics exported successfully', name: 'ExecutionService');
+        developer.log('Metrics exported successfully',
+            name: 'ExecutionService');
         return result;
       }
 
@@ -208,7 +219,8 @@ class ExecutionService {
         code: response['code'],
       );
     } catch (e) {
-      developer.log('Error exporting metrics: $e', name: 'ExecutionService', error: e);
+      developer.log('Error exporting metrics: $e',
+          name: 'ExecutionService', error: e);
       rethrow;
     }
   }

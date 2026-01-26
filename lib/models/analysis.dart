@@ -175,10 +175,12 @@ class TimeframeAnalysis {
   }
 
   /// Helper to check if bullish
-  bool get isBullish => signal.toLowerCase() == 'long' || signal.toLowerCase() == 'buy';
+  bool get isBullish =>
+      signal.toLowerCase() == 'long' || signal.toLowerCase() == 'buy';
 
   /// Helper to check if bearish
-  bool get isBearish => signal.toLowerCase() == 'short' || signal.toLowerCase() == 'sell';
+  bool get isBearish =>
+      signal.toLowerCase() == 'short' || signal.toLowerCase() == 'sell';
 
   /// Helper to check if strong signal (>70%)
   bool get isStrongSignal => strength > 0.7;
@@ -227,10 +229,12 @@ class AnalysisConsensus {
   }
 
   /// Helper to check if bullish
-  bool get isBullish => direction.toLowerCase() == 'long' || direction.toLowerCase() == 'buy';
+  bool get isBullish =>
+      direction.toLowerCase() == 'long' || direction.toLowerCase() == 'buy';
 
   /// Helper to check if bearish
-  bool get isBearish => direction.toLowerCase() == 'short' || direction.toLowerCase() == 'sell';
+  bool get isBearish =>
+      direction.toLowerCase() == 'short' || direction.toLowerCase() == 'sell';
 
   /// Helper to check if strong consensus (>70%)
   bool get isStrong => strength > 0.7;
@@ -261,7 +265,8 @@ class MultiTimeframeAnalysis {
 
     final timeframesMap = <String, TimeframeAnalysis>{};
     timeframesData.forEach((key, value) {
-      timeframesMap[key] = TimeframeAnalysis.fromJson(value as Map<String, dynamic>);
+      timeframesMap[key] =
+          TimeframeAnalysis.fromJson(value as Map<String, dynamic>);
     });
 
     return MultiTimeframeAnalysis(
@@ -271,7 +276,8 @@ class MultiTimeframeAnalysis {
           : DateTime.now(),
       timeframes: timeframesMap,
       consensus: json['consensus'] != null
-          ? AnalysisConsensus.fromJson(json['consensus'] as Map<String, dynamic>)
+          ? AnalysisConsensus.fromJson(
+              json['consensus'] as Map<String, dynamic>)
           : AnalysisConsensus(
               direction: 'neutral',
               strength: 0.0,
@@ -286,7 +292,8 @@ class MultiTimeframeAnalysis {
     return {
       'symbol': symbol,
       'timestamp': timestamp.toIso8601String(),
-      'timeframes': timeframes.map((key, value) => MapEntry(key, value.toJson())),
+      'timeframes':
+          timeframes.map((key, value) => MapEntry(key, value.toJson())),
       'consensus': consensus.toJson(),
     };
   }

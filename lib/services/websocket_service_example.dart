@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 import 'websocket_service.dart';
 import '../models/websocket_event.dart';
+import '../utils/logging_service.dart';
 
 /// Example widget demonstrating WebSocket usage
 class WebSocketExample extends StatefulWidget {
@@ -318,30 +319,30 @@ class SimpleWebSocketExample {
 
     // Listen to position updates
     _wsService.positionUpdates.listen((position) {
-      print('Position: ${position.symbol} - PnL: ${position.unrealizedPnl}');
+      LoggingService.info('Position: ${position.symbol} - PnL: ${position.unrealizedPnl}');
     });
 
     // Listen to trades
     _wsService.tradeExecuted.listen((trade) {
-      print('Trade: ${trade.symbol} ${trade.side} @ ${trade.price}');
+      LoggingService.info('Trade: ${trade.symbol} ${trade.side} @ ${trade.price}');
     });
 
     // Listen to metrics
     _wsService.metricsUpdates.listen((metrics) {
-      print('Metrics - Total PnL: ${metrics.totalPnl}');
+      LoggingService.info('Metrics - Total PnL: ${metrics.totalPnl}');
     });
 
     // Listen to alerts
     _wsService.alerts.listen((alert) {
       if (alert.isCritical) {
-        print('CRITICAL ALERT: ${alert.message}');
+        LoggingService.critical('CRITICAL ALERT: ${alert.message}');
       }
     });
 
     // Listen to kill switch
     _wsService.killSwitchEvents.listen((event) {
       if (event.active) {
-        print('⚠️ KILL SWITCH ACTIVATED: ${event.reason}');
+        LoggingService.critical('KILL SWITCH ACTIVATED: ${event.reason}');
       }
     });
   }

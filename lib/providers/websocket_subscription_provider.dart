@@ -235,3 +235,76 @@ class WebSocketSubscriptionManager {
     _activeSubscriptions.clear();
   }
 }
+
+/// Provider for active WebSocket subscriptions
+///
+/// Fetches and manages the list of active WebSocket subscriptions
+/// Requirements: 5.1, 5.3
+final activeWebSocketSubscriptionsProvider =
+    FutureProvider<List<WebSocketSubscription>>((ref) async {
+  try {
+    final mcpService = ref.watch(mcpServiceProvider);
+
+    // Get active subscriptions via MCP tool
+    final result = await mcpService.getActiveSubscriptions();
+
+    // Parse subscriptions from result
+    final subscriptionsList = result['subscriptions'] as List? ?? [];
+
+    return subscriptionsList.map((sub) {
+      return WebSocketSubscription(
+        id: sub['id'] as String? ?? '',
+        channel: sub['channel'] as String? ?? '',
+        type: sub['type'] as String? ?? 'unknown',
+        symbol: sub['symbol'] as String?,
+        subscribedAt:
+            DateTime.tryParse(sub['subscribed_at'] as String? ?? '') ??
+                DateTime.now(),
+      );
+    }).toList();
+  } catch (e) {
+    LoggingService.instance.error(
+      'Error fetching active subscriptions: $e',
+      tag: 'WebSocketSubscription',
+    );
+    // Return empty list on error
+    return [];
+  }
+});
+
+/// WebSocket Subscription model
+class WebSocketSubscription {
+  final String id;
+  final String channel;
+  final String type;
+  final String? symbol;
+  final DateTime subscribedAt;
+
+  const WebSocketSubscription({
+    required this.id,
+    required this.channel,
+    required this.type,
+    this.symbol,
+    required this.subscribedAt,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'channel': channel,
+      'type': type,
+      'symbol': symbol,
+      'subscribed_at': subscribedAt.toIso8601String(),
+    };
+  }
+
+  factory WebSocketSubscription.fromJson(Map<String, dynamic> json) {
+    return WebSocketSubscription(
+      id: json['id'] as String,
+      channel: json['channel'] as String,
+      type: json['type'] as String,
+      symbol: json['symbol'] as String?,
+      subscribedAt: DateTime.parse(json['subscribed_at'] as String),
+    );
+  }
+}

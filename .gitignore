@@ -27,3 +27,60 @@ doc/api/
 
 .flutter-plugins
 .flutter-plugins-dependencies
+.kiro/*
+
+# Development and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# Firebase
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+.device_ip
+
+# Logs
+*.log
+logs/
+
+# Test and build artifacts
+test_*.dart
+test_*.sh
+coverage/
+lcov.info
+
+# Documentation build
+docs/_build/
+site/
+
+# Scripts and tools
+scripts/tmp/
+.cache/
+
+# APK and bundles
+*.apk
+*.aab
+*.ipa
+*.app
+
+# Flutter analysis
+flutter_analysis.yaml

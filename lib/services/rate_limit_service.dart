@@ -267,7 +267,8 @@ class RateLimitService {
         );
       } else {
         // Default backoff
-        state.rateLimitResetTime = DateTime.now().add(const Duration(minutes: 1));
+        state.rateLimitResetTime =
+            DateTime.now().add(const Duration(minutes: 1));
       }
 
       developer.log(
@@ -283,7 +284,8 @@ class RateLimitService {
       if (error.resetTime != null) {
         state.rateLimitResetTime = DateTime.now().add(error.resetTime!);
       } else {
-        state.rateLimitResetTime = DateTime.now().add(const Duration(minutes: 5));
+        state.rateLimitResetTime =
+            DateTime.now().add(const Duration(minutes: 5));
       }
 
       developer.log(

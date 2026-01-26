@@ -157,7 +157,8 @@ class TikTokModal extends StatelessWidget {
             Text(
               button.text,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: button.isPrimary ? FontWeight.bold : FontWeight.w600,
+                fontWeight:
+                    button.isPrimary ? FontWeight.bold : FontWeight.w600,
               ),
             ),
           ],

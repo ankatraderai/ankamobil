@@ -102,8 +102,6 @@ class _RiskScreenState extends ConsumerState<RiskScreen> {
     BuildContext context,
     bool currentlyActive,
   ) async {
-    final l10n = context.l10n;
-
     if (currentlyActive) {
       // Double confirmation for deactivation
       return await _showDoubleConfirmationDialog(context);
@@ -283,11 +281,10 @@ class _RiskScreenState extends ConsumerState<RiskScreen> {
 
   void _editRiskLimits(dynamic limits) {
     HapticFeedback.lightImpact();
-    final e = context.l10n;
     showTikTokModal(
       context: context,
       isDismissible: false,
-      actions: [TikTokModalButton(text: e.editRiskLimits)],
+      actions: [TikTokModalButton(text: context.l10n.editRiskLimits)],
       content: _RiskLimitsContent(
         maxPositionSize: limits.parameters.maxPositionSizeUsd,
         maxTotalExposure: limits.parameters.maxTotalExposureUsd,

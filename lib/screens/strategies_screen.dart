@@ -192,9 +192,9 @@ class _StrategiesScreenState extends ConsumerState<StrategiesScreen> {
                 name: strategy.name,
                 isActive: strategy.active,
                 weight: strategy.weight,
-                totalTrades: strategy.performance.totalTrades ?? 0,
-                winRate: strategy.performance.winRate ?? 0.0,
-                totalPnl: strategy.performance.totalPnl ?? 0.0,
+                totalTrades: strategy.performance.totalTrades,
+                winRate: strategy.performance.winRate,
+                totalPnl: strategy.performance.totalPnl,
                 onToggle: (value) =>
                     _toggleStrategy(strategy.name, strategy.active),
                 onTap: () => _showStrategyDetails(strategy),
@@ -467,7 +467,6 @@ class _StrategyConfigContentState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
 
     return TikTokModal(

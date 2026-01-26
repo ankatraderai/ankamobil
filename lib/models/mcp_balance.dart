@@ -15,7 +15,7 @@
 /// );
 ///
 /// for (var balance in balances) {
-///   print('${balance.asset}: ${balance.total} (${balance.availablePercent}% available)');
+///   // Log: '${balance.asset}: ${balance.total} (${balance.availablePercent}% available)'
 /// }
 /// ```
 class MCPBalance {
@@ -57,7 +57,8 @@ class MCPBalance {
   /// Crea un MCPBalance desde JSON
   factory MCPBalance.fromJson(Map<String, dynamic> json) {
     // Calcular total si no viene en el JSON
-    final available = (json['available'] ?? json['free'] ?? 0 as num).toDouble();
+    final available =
+        (json['available'] ?? json['free'] ?? 0 as num).toDouble();
     final locked = (json['locked'] ?? json['frozen'] ?? 0 as num).toDouble();
     final total = json['total'] != null
         ? (json['total'] as num).toDouble()

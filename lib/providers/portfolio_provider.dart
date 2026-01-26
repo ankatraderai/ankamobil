@@ -4,11 +4,13 @@ import 'package:kuri_crypto/models/rebalancing_plan.dart';
 import '../models/models.dart';
 import '../services/portfolio_service.dart';
 import '../services/exchange_aggregator.dart';
+import 'services_provider.dart';
 
 /// Provider for PortfolioService
 final portfolioServiceProvider = Provider<PortfolioService>((ref) {
   final dio = Dio();
-  return PortfolioService(dio);
+  final mcpService = ref.watch(mcpServiceProvider);
+  return PortfolioService(dio, mcpService: mcpService);
 });
 
 /// Provider for ExchangeAggregator

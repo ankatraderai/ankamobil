@@ -258,7 +258,7 @@ final executionServiceProvider = AutoDisposeProvider<ExecutionService>.internal(
 );
 
 typedef ExecutionServiceRef = AutoDisposeProviderRef<ExecutionService>;
-String _$alertServiceHash() => r'78afd1bf3a1440c841a6d53cb71d0accba478fdb';
+String _$alertServiceHash() => r'80a3690cfa7906704e0f6cccfdea4d6f6e77f5a1';
 
 /// Provider for Alert Service
 ///
@@ -676,5 +676,62 @@ final mcpToolsServiceProvider = AutoDisposeProvider<MCPToolsService>.internal(
 );
 
 typedef McpToolsServiceRef = AutoDisposeProviderRef<MCPToolsService>;
+String _$patternRecognitionServiceHash() =>
+    r'49c3624dffdd820a6b78232c4233e74e1c6cd7d0';
+
+/// Provider for Pattern Recognition Service
+///
+/// Service for detecting technical patterns, support/resistance levels,
+/// and generating trading signals:
+/// - Pattern detection (head and shoulders, double tops/bottoms, triangles)
+/// - Support and resistance level identification
+/// - Trading signal generation from patterns and levels
+/// - Pattern validation and statistics
+/// - Pattern completion notifications
+///
+/// Uses MCP tools for advanced pattern recognition and analysis.
+///
+/// Copied from [patternRecognitionService].
+@ProviderFor(patternRecognitionService)
+final patternRecognitionServiceProvider =
+    AutoDisposeProvider<PatternRecognitionService>.internal(
+  patternRecognitionService,
+  name: r'patternRecognitionServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$patternRecognitionServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef PatternRecognitionServiceRef
+    = AutoDisposeProviderRef<PatternRecognitionService>;
+String _$fundingRateServiceHash() =>
+    r'6a18203f89577cca213ce0e80b43a69e0d3ff410';
+
+/// Provider for Funding Rate Service
+///
+/// Service for managing funding rates in futures trading:
+/// - Get current funding rates for trading pairs
+/// - Create funding rate alerts
+/// - Get historical funding rate data
+/// - Analyze funding rate trends
+///
+/// Uses MCP tools for funding rate data and alert management.
+///
+/// Copied from [fundingRateService].
+@ProviderFor(fundingRateService)
+final fundingRateServiceProvider =
+    AutoDisposeProvider<FundingRateService>.internal(
+  fundingRateService,
+  name: r'fundingRateServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$fundingRateServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef FundingRateServiceRef = AutoDisposeProviderRef<FundingRateService>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

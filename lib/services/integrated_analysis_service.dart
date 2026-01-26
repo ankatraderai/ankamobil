@@ -185,13 +185,19 @@ class IntegratedAnalysisService {
     }
 
     // Analizar tendencia de precio
-    if (ticker.isRising && ticker.change24hPercent != null && ticker.change24hPercent! > 2) {
+    if (ticker.isRising &&
+        ticker.change24hPercent != null &&
+        ticker.change24hPercent! > 2) {
       buySignals++;
-      reasons.add('Strong uptrend (+${ticker.change24hPercent!.toStringAsFixed(1)}% 24h)');
+      reasons.add(
+          'Strong uptrend (+${ticker.change24hPercent!.toStringAsFixed(1)}% 24h)');
       indicators['Trend'] = 'BUY';
-    } else if (ticker.isFalling && ticker.change24hPercent != null && ticker.change24hPercent! < -2) {
+    } else if (ticker.isFalling &&
+        ticker.change24hPercent != null &&
+        ticker.change24hPercent! < -2) {
       sellSignals++;
-      reasons.add('Strong downtrend (${ticker.change24hPercent!.toStringAsFixed(1)}% 24h)');
+      reasons.add(
+          'Strong downtrend (${ticker.change24hPercent!.toStringAsFixed(1)}% 24h)');
       indicators['Trend'] = 'SELL';
     } else {
       indicators['Trend'] = 'NEUTRAL';
@@ -387,8 +393,10 @@ class IntegratedAnalysisService {
 
     // Ordenar por confianza descendente
     analyses.sort((a, b) {
-      final confA = (a['signal'] as Map<String, dynamic>)['confidence'] as double;
-      final confB = (b['signal'] as Map<String, dynamic>)['confidence'] as double;
+      final confA =
+          (a['signal'] as Map<String, dynamic>)['confidence'] as double;
+      final confB =
+          (b['signal'] as Map<String, dynamic>)['confidence'] as double;
       return confB.compareTo(confA);
     });
 

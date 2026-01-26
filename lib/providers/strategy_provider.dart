@@ -294,9 +294,13 @@ class StrategyToggler extends _$StrategyToggler {
         );
 
         if (strategy.active) {
-          return await ref.read(strategyStopperProvider.notifier).stopStrategy(strategyName);
+          return await ref
+              .read(strategyStopperProvider.notifier)
+              .stopStrategy(strategyName);
         } else {
-          return await ref.read(strategyStarterProvider.notifier).startStrategy(strategyName);
+          return await ref
+              .read(strategyStarterProvider.notifier)
+              .startStrategy(strategyName);
         }
       },
       loading: () => throw Exception('Strategies not loaded'),

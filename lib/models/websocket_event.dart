@@ -169,7 +169,8 @@ class Position {
   /// Calculate profit/loss percentage
   double get pnlPercentage {
     if (entryPrice == 0) return 0.0;
-    return ((currentPrice - entryPrice) / entryPrice) * 100 *
+    return ((currentPrice - entryPrice) / entryPrice) *
+        100 *
         (side == 'long' ? 1 : -1);
   }
 
@@ -524,6 +525,9 @@ enum WebSocketConnectionState {
 
   /// Connection error (will attempt to reconnect)
   error,
+
+  /// WebSocket endpoint not available (backend doesn't support WebSocket)
+  unavailable,
 }
 
 /// Extension for WebSocketConnectionState
@@ -539,6 +543,8 @@ extension WebSocketConnectionStateExtension on WebSocketConnectionState {
         return 'Disconnected';
       case WebSocketConnectionState.error:
         return 'Error';
+      case WebSocketConnectionState.unavailable:
+        return 'Unavailable';
     }
   }
 

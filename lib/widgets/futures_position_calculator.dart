@@ -35,7 +35,6 @@ class _FuturesPositionCalculatorState
   double? _positionSize;
   double? _contractQuantity;
   double? _marginRequired;
-  double? _liquidationPrice;
   double? _maxLoss;
   double? _riskRewardRatio;
 
@@ -129,16 +128,6 @@ class _FuturesPositionCalculatorState
 
       // Calculate maximum loss
       _maxLoss = riskAmount;
-
-      // Calculate liquidation price (simplified calculation)
-      // For long positions: liquidation = entry - (margin / position_size)
-      // For short positions: liquidation = entry + (margin / position_size)
-      final isLong = entryPrice > stopLoss;
-      if (isLong) {
-        _liquidationPrice = entryPrice - (_marginRequired! / _positionSize!);
-      } else {
-        _liquidationPrice = entryPrice + (_marginRequired! / _positionSize!);
-      }
 
       // Calculate risk-reward ratio (if take profit is implied)
       _riskRewardRatio =
@@ -426,12 +415,6 @@ class _FuturesPositionCalculatorState
                   theme,
                   'Max Loss',
                   '\${_maxLoss!.toStringAsFixed(2)}',
-                  Colors.red,
-                ),
-                _buildResultRow(
-                  theme,
-                  'Liquidation Price',
-                  '\${_liquidationPrice!.toStringAsFixed(4)}',
                   Colors.red,
                 ),
                 _buildResultRow(

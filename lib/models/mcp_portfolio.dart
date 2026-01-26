@@ -14,10 +14,11 @@ import 'mcp_balance.dart';
 ///   exchange: 'kucoin',
 /// );
 ///
-/// print('Total Value: \$${portfolio.totalValueUsd}');
-/// print('Assets: ${portfolio.assetCount}');
-/// print('Largest Holding: ${portfolio.largestHolding?.asset}');
-/// print('Diversification: ${portfolio.diversificationScore}%');
+/// // Log portfolio summary:
+/// // 'Total Value: \$${portfolio.totalValueUsd}'
+/// // 'Assets: ${portfolio.assetCount}'
+/// // 'Largest Holding: ${portfolio.largestHolding?.asset}'
+/// // 'Diversification: ${portfolio.diversificationScore}%'
 /// ```
 class MCPPortfolio {
   /// Lista de balances

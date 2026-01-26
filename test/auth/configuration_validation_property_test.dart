@@ -20,7 +20,7 @@ void main() {
       mockDio = MockDio();
       mockStorage = MockFlutterSecureStorage();
       mockGoogleSignIn = MockGoogleSignIn();
-      
+
       authService = AuthService.withDependencies(
         dio: mockDio,
         secureStorage: mockStorage,
@@ -36,15 +36,15 @@ void main() {
       for (int i = 0; i < 100; i++) {
         // Arrange: Mock Google Sign-In availability check
         when(mockGoogleSignIn.isSignedIn()).thenAnswer((_) async => false);
-        
+
         // Mock Auth Service health check (sometimes available, sometimes not)
         if (i % 3 == 0) {
           // Service available
           when(mockDio.get(any)).thenAnswer((_) async => Response(
-            requestOptions: RequestOptions(path: '/health'),
-            statusCode: 200,
-            data: {'status': 'ok'},
-          ));
+                requestOptions: RequestOptions(path: '/health'),
+                statusCode: 200,
+                data: {'status': 'ok'},
+              ));
         } else if (i % 3 == 1) {
           // Service unavailable
           when(mockDio.get(any)).thenThrow(DioException(
@@ -54,10 +54,10 @@ void main() {
         } else {
           // Service returns error status
           when(mockDio.get(any)).thenAnswer((_) async => Response(
-            requestOptions: RequestOptions(path: '/health'),
-            statusCode: 503,
-            data: {'status': 'unavailable'},
-          ));
+                requestOptions: RequestOptions(path: '/health'),
+                statusCode: 503,
+                data: {'status': 'unavailable'},
+              ));
         }
 
         // Act
@@ -66,14 +66,14 @@ void main() {
         // Assert: Should always attempt validation and return a result
         expect(result, isNotNull);
         expect(result.success, isA<bool>());
-        
+
         // Should have some form of validation result
         if (!result.success) {
           expect(result.error, isNotNull);
           expect(result.error, isNotEmpty);
           expect(result.errorType, isNotNull);
         }
-        
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -88,17 +88,19 @@ void main() {
       for (int i = 0; i < 100; i++) {
         // Arrange: Mock Google Sign-In with client ID validation
         when(mockGoogleSignIn.isSignedIn()).thenAnswer((_) async => false);
-        when(mockGoogleSignIn.clientId).thenReturn('1059556951172-0lsntkbn6c41813b6ual9nif1l7u8b6q.apps.googleusercontent.com');
-        
+        when(mockGoogleSignIn.clientId).thenReturn(
+            '1059556951172-0lsntkbn6c41813b6ual9nif1l7u8b6q.apps.googleusercontent.com');
+
         // Mock secure storage reads
-        when(mockStorage.read(key: anyNamed('key'))).thenAnswer((_) async => null);
-        
+        when(mockStorage.read(key: anyNamed('key')))
+            .thenAnswer((_) async => null);
+
         // Mock Auth Service
         when(mockDio.get(any)).thenAnswer((_) async => Response(
-          requestOptions: RequestOptions(path: '/health'),
-          statusCode: 200,
-          data: {'status': 'ok'},
-        ));
+              requestOptions: RequestOptions(path: '/health'),
+              statusCode: 200,
+              data: {'status': 'ok'},
+            ));
 
         // Act
         final result = await authService.validateConfiguration();
@@ -107,15 +109,16 @@ void main() {
         // Assert: Should use the correct client ID
         expect(diagnosticInfo, isNotNull);
         expect(diagnosticInfo, isA<Map<String, dynamic>>());
-        
+
         // Check if web_client_id exists and contains the expected ID
-        if (diagnosticInfo.containsKey('web_client_id') && diagnosticInfo['web_client_id'] != null) {
+        if (diagnosticInfo.containsKey('web_client_id') &&
+            diagnosticInfo['web_client_id'] != null) {
           final webClientId = diagnosticInfo['web_client_id'] as String;
           expect(webClientId, contains('1059556951172'));
         }
-        
+
         expect(diagnosticInfo.containsKey('google_sign_in_configured'), isTrue);
-        
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -131,55 +134,56 @@ void main() {
         // Arrange: Mock successful Google sign-in
         final mockGoogleUser = MockGoogleSignInAccount();
         final mockAuth = MockGoogleSignInAuthentication();
-        
+
         when(mockGoogleSignIn.signIn()).thenAnswer((_) async => mockGoogleUser);
         when(mockGoogleUser.authentication).thenAnswer((_) async => mockAuth);
         when(mockGoogleUser.email).thenReturn('test@example.com');
         when(mockGoogleUser.displayName).thenReturn('Test User');
-        when(mockGoogleUser.photoUrl).thenReturn('https://example.com/photo.jpg');
+        when(mockGoogleUser.photoUrl)
+            .thenReturn('https://example.com/photo.jpg');
         when(mockAuth.idToken).thenReturn('mock_id_token');
         when(mockAuth.accessToken).thenReturn('mock_access_token');
-        
+
         // Mock backend response
         when(mockDio.post(any, data: anyNamed('data')))
             .thenAnswer((_) async => Response(
-          requestOptions: RequestOptions(path: '/login'),
-          statusCode: 200,
-          data: {
-            'success': true,
-            'access_token': 'jwt_token',
-            'refresh_token': 'refresh_token',
-            'expires_in': 900,
-            'user': {
-              'id': 'user_id',
-              'email': 'test@example.com',
-              'provider': 'google',
-            },
-          },
-        ));
+                  requestOptions: RequestOptions(path: '/login'),
+                  statusCode: 200,
+                  data: {
+                    'success': true,
+                    'access_token': 'jwt_token',
+                    'refresh_token': 'refresh_token',
+                    'expires_in': 900,
+                    'user': {
+                      'id': 'user_id',
+                      'email': 'test@example.com',
+                      'provider': 'google',
+                    },
+                  },
+                ));
 
         // Act
         final result = await authService.signInWithGoogle();
 
         // Assert: Should use server client ID for backend exchange
         expect(result.success, isTrue);
-        
+
         // Verify that the backend call was made with proper data
         final capturedCalls = verify(mockDio.post(
           captureAny,
           data: captureAnyNamed('data'),
         )).captured;
-        
+
         if (capturedCalls.isNotEmpty) {
           final url = capturedCalls[0] as String;
           final data = capturedCalls[1] as Map<String, dynamic>;
-          
+
           expect(url, contains('/auth/login/social'));
           expect(data['provider'], equals('google'));
           expect(data['id_token'], equals('mock_id_token'));
           expect(data['access_token'], equals('mock_access_token'));
         }
-        
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -193,14 +197,15 @@ void main() {
       // Property: For any invalid configuration, system should return configuration error
       for (int i = 0; i < 100; i++) {
         // Arrange: Mock Google Sign-In service error
-        when(mockGoogleSignIn.isSignedIn()).thenThrow(Exception('Google Sign-In not configured'));
-        
+        when(mockGoogleSignIn.isSignedIn())
+            .thenThrow(Exception('Google Sign-In not configured'));
+
         // Mock Auth Service (doesn't matter for this test)
         when(mockDio.get(any)).thenAnswer((_) async => Response(
-          requestOptions: RequestOptions(path: '/health'),
-          statusCode: 200,
-          data: {'status': 'ok'},
-        ));
+              requestOptions: RequestOptions(path: '/health'),
+              statusCode: 200,
+              data: {'status': 'ok'},
+            ));
 
         // Act
         final result = await authService.validateConfiguration();
@@ -210,8 +215,9 @@ void main() {
         expect(result.errorType, equals(AuthErrorType.configurationError));
         expect(result.error, isNotNull);
         expect(result.error, isNotEmpty);
-        expect(result.userFriendlyMessage.toLowerCase(), contains('configuration'));
-        
+        expect(result.userFriendlyMessage.toLowerCase(),
+            contains('configuration'));
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -220,34 +226,34 @@ void main() {
 
     group('OAuthConfigValidator Tests', () {
       /// Test the standalone validator
-      test('OAuthConfigValidator should validate configuration structure', () async {
+      test('OAuthConfigValidator should validate configuration structure',
+          () async {
         // This test validates that the validator can run without throwing exceptions
         // and returns a structured result
-        
+
         try {
           final result = await OAuthConfigValidator.validateConfiguration();
-          
+
           // Should always return a result
           expect(result, isNotNull);
           expect(result.summary, isNotEmpty);
           expect(result.isValid, isA<bool>());
-          
+
           // Should have categorized results
           expect(result.errors, isA<List<String>>());
           expect(result.warnings, isA<List<String>>());
           expect(result.successes, isA<List<String>>());
           expect(result.info, isA<List<String>>());
-          
+
           // Should be able to convert to map
           final map = result.toMap();
           expect(map, isA<Map<String, dynamic>>());
           expect(map['summary'], equals(result.summary));
           expect(map['isValid'], equals(result.isValid));
-          
+
           // Should be able to convert to AuthResponse
           final authResponse = result.toAuthResponse();
           expect(authResponse, isA<AuthResponse>());
-          
         } catch (e) {
           // If validation fails due to missing files, that's expected in test environment
           expect(e, isA<Exception>());
@@ -260,12 +266,16 @@ void main() {
         result.addError('Android: google-services.json file not found');
         result.addError('iOS: GoogleService-Info.plist file not found');
         result.addWarning('Android: Package name mismatch');
-        
-        final recommendations = OAuthConfigValidator.generateRecommendations(result);
-        
+
+        final recommendations =
+            OAuthConfigValidator.generateRecommendations(result);
+
         expect(recommendations, isNotEmpty);
-        expect(recommendations.any((r) => r.contains('google-services.json')), isTrue);
-        expect(recommendations.any((r) => r.contains('GoogleService-Info.plist')), isTrue);
+        expect(recommendations.any((r) => r.contains('google-services.json')),
+            isTrue);
+        expect(
+            recommendations.any((r) => r.contains('GoogleService-Info.plist')),
+            isTrue);
         expect(recommendations.any((r) => r.contains('package name')), isTrue);
       });
     });
@@ -273,16 +283,17 @@ void main() {
 }
 
 // Mock class for GoogleSignInAuthentication (reused from error handling tests)
-class MockGoogleSignInAuthentication extends Mock implements GoogleSignInAuthentication {
+class MockGoogleSignInAuthentication extends Mock
+    implements GoogleSignInAuthentication {
   @override
   String? get idToken => super.noSuchMethod(
-    Invocation.getter(#idToken),
-    returnValue: null,
-  );
+        Invocation.getter(#idToken),
+        returnValue: null,
+      );
 
   @override
   String? get accessToken => super.noSuchMethod(
-    Invocation.getter(#accessToken),
-    returnValue: null,
-  );
+        Invocation.getter(#accessToken),
+        returnValue: null,
+      );
 }

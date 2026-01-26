@@ -60,14 +60,23 @@ class WebSocketService {
   /// Maximum backoff delay in seconds
   static const int _maxBackoffDelay = 30;
 
-  /// Heartbeat interval in seconds
-  static const int _heartbeatInterval = 30;
+  /// Heartbeat interval in seconds (25s - server sends heartbeat every 30s)
+  static const int _heartbeatInterval = 25;
 
   /// Current reconnection attempt count
   int _reconnectAttempts = 0;
 
   /// Maximum reconnection attempts before giving up
   static const int _maxReconnectAttempts = 5;
+
+  /// Whether WebSocket is permanently disabled (e.g., due to 404)
+  bool _permanentlyDisabled = false;
+
+  /// Whether WebSocket endpoint is available on backend
+  bool _websocketAvailable = true;
+
+  /// Reason why WebSocket was disabled
+  String? _disabledReason;
 
   /// List of subscribed channels
   final Set<String> _subscribedChannels = {};
@@ -80,6 +89,8 @@ class WebSocketService {
   final _killSwitchController = StreamController<KillSwitchEvent>.broadcast();
   final _connectionStateController =
       StreamController<WebSocketConnectionState>.broadcast();
+  final _marketPriceController =
+      StreamController<Map<String, dynamic>>.broadcast();
 
   /// Stream of position updates
   Stream<Position> get positionUpdates => _positionUpdateController.stream;
@@ -100,12 +111,22 @@ class WebSocketService {
   Stream<WebSocketConnectionState> get connectionStateStream =>
       _connectionStateController.stream;
 
+  /// Stream of market price updates
+  Stream<Map<String, dynamic>> get marketPriceUpdates =>
+      _marketPriceController.stream;
+
   /// Current connection state
   WebSocketConnectionState get connectionState => _connectionState;
 
   /// Check if currently connected
   bool get isConnected =>
       _connectionState == WebSocketConnectionState.connected;
+
+  /// Check if WebSocket is available on backend
+  bool get isWebSocketAvailable => _websocketAvailable;
+
+  /// Get reason why WebSocket was disabled
+  String? get disabledReason => _disabledReason;
 
   /// Constructor
   WebSocketService({
@@ -121,6 +142,12 @@ class WebSocketService {
   Future<void> connect() async {
     if (isConnected) {
       _logger.w('Already connected to WebSocket');
+      return;
+    }
+
+    // Check if WebSocket is permanently disabled
+    if (_permanentlyDisabled) {
+      _logger.w('WebSocket permanently disabled: $_disabledReason');
       return;
     }
 
@@ -153,6 +180,39 @@ class WebSocketService {
         await _sendSubscriptionMessage(_subscribedChannels.toList());
       }
     } catch (e, stackTrace) {
+      // Check if this is a WebSocket 404 error
+      final errorMessage = e.toString().toLowerCase();
+      if (errorMessage.contains('404') ||
+          errorMessage.contains('not upgraded to websocket')) {
+        _logger.w('''
+╔════════════════════════════════════════════════════════════════╗
+║ WebSocket Endpoint Not Available (HTTP 404)                   ║
+╠════════════════════════════════════════════════════════════════╣
+║ The backend server does not provide a WebSocket endpoint.     ║
+║ This is expected behavior for backends without real-time      ║
+║ WebSocket support.                                            ║
+║                                                                ║
+║ Endpoint attempted: $url
+║                                                                ║
+║ ✓ The app will automatically use HTTP polling for updates     ║
+║ ✓ All features will continue to work normally                 ║
+║ ✓ No reconnection attempts will be made                       ║
+║                                                                ║
+║ WebSocket has been permanently disabled for this session.     ║
+╚════════════════════════════════════════════════════════════════╝
+        ''');
+
+        _permanentlyDisabled = true;
+        _websocketAvailable = false;
+        _disabledReason =
+            'Backend does not provide WebSocket endpoint (HTTP 404)';
+        _updateConnectionState(WebSocketConnectionState.unavailable);
+
+        // Don't schedule reconnect for 404 - it won't help
+        return;
+      }
+
+      // Other errors - continue with existing retry logic
       _logger.e('WebSocket connection failed',
           error: e, stackTrace: stackTrace);
       _updateConnectionState(WebSocketConnectionState.error);
@@ -197,8 +257,10 @@ class WebSocketService {
   /// Sends subscription message to server and adds channels to local set.
   /// Channels will be automatically resubscribed on reconnection.
   ///
-  /// Example channels: 'positions', 'trades', 'metrics', 'alerts', 'kill_switch'
-  Future<void> subscribe(List<String> channels) async {
+  /// Example channels: 'positions', 'trades', 'metrics', 'alerts', 'kill_switch', 'market_prices'
+  ///
+  /// For market_prices channel, provide symbols parameter with list of trading pairs
+  Future<void> subscribe(List<String> channels, {List<String>? symbols}) async {
     if (channels.isEmpty) {
       _logger.w('No channels provided for subscription');
       return;
@@ -208,7 +270,7 @@ class WebSocketService {
     _subscribedChannels.addAll(channels);
 
     if (isConnected) {
-      await _sendSubscriptionMessage(channels);
+      await _sendSubscriptionMessage(channels, symbols: symbols);
     } else {
       _logger.w('Not connected - channels will be subscribed on connection');
     }
@@ -252,6 +314,7 @@ class WebSocketService {
     await _alertController.close();
     await _killSwitchController.close();
     await _connectionStateController.close();
+    await _marketPriceController.close();
 
     _subscribedChannels.clear();
 
@@ -277,35 +340,206 @@ class WebSocketService {
         _logger.d(
             'Received message: ${message.length > 200 ? '${message.substring(0, 200)}...' : message}');
 
-        final Map<String, dynamic> json = jsonDecode(message);
-        final String type = json['type'] as String;
+        // Backend may send multiple JSON messages concatenated
+        // Split by newlines and process each message separately
+        final messages = message.trim().split('\n');
 
-        // Route message to appropriate stream based on type
-        switch (type) {
-          case 'position_update':
-            _handlePositionUpdate(json);
-            break;
-          case 'trade_executed':
-            _handleTradeExecuted(json);
-            break;
-          case 'metrics_update':
-            _handleMetricsUpdate(json);
-            break;
-          case 'alert':
-            _handleAlert(json);
-            break;
-          case 'kill_switch':
-            _handleKillSwitch(json);
-            break;
-          case 'pong':
-            _logger.d('Received pong from server');
-            break;
-          default:
-            _logger.w('Unknown message type: $type');
+        for (final msg in messages) {
+          if (msg.trim().isEmpty) continue;
+
+          try {
+            _processJsonMessage(msg.trim());
+          } catch (e, stackTrace) {
+            _logger.e('Error processing individual message',
+                error: e, stackTrace: stackTrace);
+          }
         }
       }
     } catch (e, stackTrace) {
       _logger.e('Error handling message', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Process a single JSON message
+  void _processJsonMessage(String message) {
+    final Map<String, dynamic> json = jsonDecode(message);
+    final String type = json['type'] as String;
+
+    // Route message to appropriate stream based on type
+    switch (type) {
+      case 'system.connected':
+        _handleSystemConnected(json);
+        break;
+      case 'subscribed':
+        _handleSubscribed(json);
+        break;
+      case 'unsubscribed':
+        _handleUnsubscribed(json);
+        break;
+      case 'heartbeat':
+      case 'system.heartbeat':
+        _logger.d('Received heartbeat from server');
+        break;
+      case 'pong':
+        _logger.d('Received pong from server');
+        break;
+      case 'market_price.update':
+        _handleMarketPriceUpdate(json);
+        break;
+      case 'market_price.snapshot':
+        _handleMarketPriceSnapshot(json);
+        break;
+      case 'market_price.error':
+        _handleMarketPriceError(json);
+        break;
+      case 'trade.executed':
+      case 'trade.updated':
+      case 'trade.cancelled':
+        _handleTradeExecuted(json);
+        break;
+      case 'pnl.update':
+      case 'pnl.daily':
+        _handleMetricsUpdate(json);
+        break;
+      case 'system.notification':
+        _handleAlert(json);
+        break;
+      case 'position_update':
+        _handlePositionUpdate(json);
+        break;
+      case 'alert':
+        _handleAlert(json);
+        break;
+      case 'kill_switch':
+        _handleKillSwitch(json);
+        break;
+      case 'error':
+        _handleErrorMessage(json);
+        break;
+      default:
+        _logger.w('Unknown message type: $type');
+    }
+  }
+
+  /// Handle system.connected message
+  void _handleSystemConnected(Map<String, dynamic> json) {
+    try {
+      final data = json['data'] as Map<String, dynamic>?;
+      if (data != null) {
+        final clientId = data['client_id'] as String?;
+        final serverVersion = data['server_version'] as String?;
+        _logger.i(
+            'System connected - Client ID: $clientId, Server Version: $serverVersion');
+
+        // Re-subscribe to channels after connection
+        if (_subscribedChannels.isNotEmpty) {
+          _logger.i(
+              'Re-subscribing to ${_subscribedChannels.length} channels after connection');
+          _sendSubscriptionMessage(_subscribedChannels.toList());
+        }
+      }
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing system.connected',
+          error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Handle subscribed confirmation message
+  void _handleSubscribed(Map<String, dynamic> json) {
+    try {
+      final channels = json['channels'] as List?;
+      if (channels != null) {
+        _logger
+            .i('Subscription confirmed for channels: ${channels.join(', ')}');
+      }
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing subscribed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Handle unsubscribed confirmation message
+  void _handleUnsubscribed(Map<String, dynamic> json) {
+    try {
+      final channel = json['channel'] as String?;
+      if (channel != null) {
+        _logger.i('Unsubscription confirmed for channel: $channel');
+      }
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing unsubscribed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Handle error message from server
+  void _handleErrorMessage(Map<String, dynamic> json) {
+    try {
+      final error = json['error'] as String?;
+      final code = json['code'] as String?;
+      _logger.e('Server error: $error (code: $code)');
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing error message',
+          error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Handle market price update message
+  void _handleMarketPriceUpdate(Map<String, dynamic> json) {
+    try {
+      final payload = json['payload'] as Map<String, dynamic>?;
+      if (payload != null) {
+        final symbol = payload['symbol'];
+        final price = payload['price'];
+        _logger.i('💰 Market price update: $symbol = \$$price');
+        _marketPriceController.add({
+          'type': 'update',
+          'data': payload,
+        });
+        _logger.d('Market price update sent to stream');
+      } else {
+        _logger.w('Market price update has no payload');
+      }
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing market price update',
+          error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Handle market price snapshot message
+  void _handleMarketPriceSnapshot(Map<String, dynamic> json) {
+    try {
+      final payload = json['payload'] as Map<String, dynamic>?;
+      if (payload != null) {
+        final symbols = payload['symbols'] as List?;
+        if (symbols != null) {
+          _logger
+              .i('Market price snapshot received: ${symbols.length} symbols');
+          _marketPriceController.add({
+            'type': 'snapshot',
+            'data': symbols,
+          });
+        }
+      }
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing market price snapshot',
+          error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// Handle market price error message
+  void _handleMarketPriceError(Map<String, dynamic> json) {
+    try {
+      final payload = json['payload'] as Map<String, dynamic>?;
+      if (payload != null) {
+        final symbol = payload['symbol'] as String?;
+        final error = payload['error'] as String?;
+        _logger.w('Market price error for $symbol: $error');
+        _marketPriceController.add({
+          'type': 'error',
+          'data': payload,
+        });
+      }
+    } catch (e, stackTrace) {
+      _logger.e('Error parsing market price error',
+          error: e, stackTrace: stackTrace);
     }
   }
 
@@ -418,7 +652,7 @@ class WebSocketService {
   void _sendHeartbeat() {
     if (isConnected) {
       try {
-        _sendMessage({'action': 'ping'});
+        _sendMessage({'type': 'ping'});
         _logger.d('Heartbeat ping sent');
       } catch (e) {
         _logger.e('Failed to send heartbeat', error: e);
@@ -427,15 +661,17 @@ class WebSocketService {
   }
 
   /// Send subscription message to server
-  Future<void> _sendSubscriptionMessage(List<String> channels) async {
+  Future<void> _sendSubscriptionMessage(List<String> channels,
+      {List<String>? symbols}) async {
     try {
       final message = {
-        'action': 'subscribe',
+        'type': 'subscribe',
         'channels': channels,
+        if (symbols != null && symbols.isNotEmpty) 'symbols': symbols,
       };
       _sendMessage(message);
-      _logger
-          .i('Subscription message sent for channels: ${channels.join(', ')}');
+      _logger.i(
+          'Subscription message sent for channels: ${channels.join(', ')}${symbols != null ? ' with symbols: ${symbols.join(', ')}' : ''}');
     } catch (e, stackTrace) {
       _logger.e('Failed to send subscription message',
           error: e, stackTrace: stackTrace);
@@ -445,13 +681,15 @@ class WebSocketService {
   /// Send unsubscription message to server
   Future<void> _sendUnsubscriptionMessage(List<String> channels) async {
     try {
-      final message = {
-        'action': 'unsubscribe',
-        'channels': channels,
-      };
-      _sendMessage(message);
-      _logger.i(
-          'Unsubscription message sent for channels: ${channels.join(', ')}');
+      // Backend expects single channel for unsubscribe
+      for (final channel in channels) {
+        final message = {
+          'type': 'unsubscribe',
+          'channel': channel,
+        };
+        _sendMessage(message);
+        _logger.i('Unsubscription message sent for channel: $channel');
+      }
     } catch (e, stackTrace) {
       _logger.e('Failed to send unsubscription message',
           error: e, stackTrace: stackTrace);

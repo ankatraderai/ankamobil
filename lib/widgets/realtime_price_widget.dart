@@ -6,9 +6,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/websocket_subscription_provider.dart';
+import '../providers/market_price_provider.dart';
 import '../providers/websocket_provider.dart';
 import '../models/websocket_event.dart';
+import '../models/market_price.dart';
 
 /// Real-time price display widget
 class RealtimePriceWidget extends ConsumerStatefulWidget {
@@ -77,18 +78,18 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final priceUpdates = ref.watch(realtimePriceUpdatesProvider);
+    final marketPrices = ref.watch(marketPriceProvider);
     final connectionState = ref.watch(websocketConnectionStateProvider);
 
-    final priceUpdate = priceUpdates[widget.symbol];
+    final marketPrice = marketPrices[widget.symbol];
 
     // Trigger animation on price change
-    if (priceUpdate != null &&
+    if (marketPrice != null &&
         _previousPrice != null &&
-        priceUpdate.price != _previousPrice) {
-      _triggerPriceChangeAnimation(priceUpdate.price);
+        marketPrice.price != _previousPrice) {
+      _triggerPriceChangeAnimation(marketPrice.price);
     }
-    _previousPrice = priceUpdate?.price;
+    _previousPrice = marketPrice?.price;
 
     return AnimatedBuilder(
       animation: _scaleAnimation,
@@ -107,7 +108,7 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
             child: _buildPriceContent(
               context,
               theme,
-              priceUpdate,
+              marketPrice,
               connectionState,
             ),
           ),
@@ -119,20 +120,25 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
   Widget _buildPriceContent(
     BuildContext context,
     ThemeData theme,
-    PriceUpdate? priceUpdate,
+    MarketPrice? marketPrice,
     WebSocketConnectionState connectionState,
   ) {
-    if (priceUpdate == null) {
+    // Special case for stablecoins (USDT, USDC, etc.)
+    if (_isStablecoin(widget.symbol)) {
+      return _buildStablecoinPrice(theme);
+    }
+
+    if (marketPrice == null) {
       return _buildLoadingState(theme, connectionState);
     }
 
     switch (widget.format) {
       case PriceDisplayFormat.compact:
-        return _buildCompactPrice(theme, priceUpdate);
+        return _buildCompactPrice(theme, marketPrice);
       case PriceDisplayFormat.full:
-        return _buildFullPrice(theme, priceUpdate);
+        return _buildFullPrice(theme, marketPrice);
       case PriceDisplayFormat.minimal:
-        return _buildMinimalPrice(theme, priceUpdate);
+        return _buildMinimalPrice(theme, marketPrice);
     }
   }
 
@@ -149,6 +155,10 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
       case WebSocketConnectionState.connected:
         message = 'Loading...';
         color = theme.colorScheme.onSurfaceVariant;
+        break;
+      case WebSocketConnectionState.unavailable:
+        message = 'HTTP Mode';
+        color = Colors.grey;
         break;
       case WebSocketConnectionState.error:
       case WebSocketConnectionState.disconnected:
@@ -186,23 +196,23 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
     );
   }
 
-  Widget _buildCompactPrice(ThemeData theme, PriceUpdate priceUpdate) {
+  Widget _buildCompactPrice(ThemeData theme, MarketPrice marketPrice) {
     return Text(
-      _formatPrice(priceUpdate.price),
+      _formatPrice(marketPrice.price),
       style: widget.priceStyle ??
           theme.textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: _getPriceColor(theme),
+            color: _getPriceColor(theme, marketPrice),
           ),
     );
   }
 
-  Widget _buildMinimalPrice(ThemeData theme, PriceUpdate priceUpdate) {
+  Widget _buildMinimalPrice(ThemeData theme, MarketPrice marketPrice) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          _formatPrice(priceUpdate.price),
+          _formatPrice(marketPrice.price),
           style: widget.priceStyle ??
               theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
@@ -222,7 +232,7 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
     );
   }
 
-  Widget _buildFullPrice(ThemeData theme, PriceUpdate priceUpdate) {
+  Widget _buildFullPrice(ThemeData theme, MarketPrice marketPrice) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -231,38 +241,41 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              _formatPrice(priceUpdate.price),
+              _formatPrice(marketPrice.price),
               style: widget.priceStyle ??
                   theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: _getPriceColor(theme),
+                    color: _getPriceColor(theme, marketPrice),
                   ),
             ),
-            if (widget.showChangeIndicator && _flashColor != null) ...[
+            if (widget.showChangeIndicator &&
+                marketPrice.change24hPercent != null) ...[
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: _flashColor!.withValues(alpha: 0.1),
+                  color: (marketPrice.isPositive ? Colors.green : Colors.red)
+                      .withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      _flashColor == Colors.green
+                      marketPrice.isPositive
                           ? Icons.trending_up
                           : Icons.trending_down,
                       size: 12,
-                      color: _flashColor,
+                      color: marketPrice.isPositive ? Colors.green : Colors.red,
                     ),
                     const SizedBox(width: 2),
                     Text(
-                      _flashColor == Colors.green ? 'UP' : 'DOWN',
+                      marketPrice.formattedChangePercent,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: _flashColor,
+                        color:
+                            marketPrice.isPositive ? Colors.green : Colors.red,
                       ),
                     ),
                   ],
@@ -277,13 +290,13 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                priceUpdate.isFresh ? Icons.circle : Icons.circle_outlined,
+                marketPrice.isFresh ? Icons.circle : Icons.circle_outlined,
                 size: 8,
-                color: priceUpdate.isFresh ? Colors.green : Colors.orange,
+                color: marketPrice.isFresh ? Colors.green : Colors.orange,
               ),
               const SizedBox(width: 4),
               Text(
-                _formatTimestamp(priceUpdate.timestamp),
+                _formatTimestamp(marketPrice.lastUpdateTime),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontSize: 10,
@@ -314,18 +327,21 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
     });
   }
 
-  Color? _getPriceColor(ThemeData theme) {
+  Color? _getPriceColor(ThemeData theme, MarketPrice marketPrice) {
     if (_flashColor != null) return _flashColor;
+    if (marketPrice.change24hPercent != null) {
+      return marketPrice.isPositive ? Colors.green : Colors.red;
+    }
     return theme.colorScheme.onSurface;
   }
 
   String _formatPrice(double price) {
     if (price >= 1000) {
-      return '\$${price.toStringAsFixed(2)}';
+      return price.toStringAsFixed(2);
     } else if (price >= 1) {
-      return '\$${price.toStringAsFixed(4)}';
+      return price.toStringAsFixed(4);
     } else {
-      return '\$${price.toStringAsFixed(6)}';
+      return price.toStringAsFixed(6);
     }
   }
 
@@ -339,6 +355,69 @@ class _RealtimePriceWidgetState extends ConsumerState<RealtimePriceWidget>
       return '${diff.inMinutes}m ago';
     } else {
       return '${diff.inHours}h ago';
+    }
+  }
+
+  /// Check if symbol is a stablecoin
+  bool _isStablecoin(String symbol) {
+    final stablecoins = ['USDT-USDT', 'USDC-USDC', 'DAI-DAI', 'BUSD-BUSD'];
+    return stablecoins.contains(symbol);
+  }
+
+  /// Build stablecoin price display (always $1.00)
+  Widget _buildStablecoinPrice(ThemeData theme) {
+    switch (widget.format) {
+      case PriceDisplayFormat.minimal:
+        return Text(
+          '\$1.00',
+          style: widget.priceStyle ??
+              theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+        );
+      case PriceDisplayFormat.compact:
+        return Text(
+          '\$1.00',
+          style: widget.priceStyle ??
+              theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+        );
+      case PriceDisplayFormat.full:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '\$1.00',
+              style: widget.priceStyle ??
+                  theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            if (widget.showTimestamp) ...[
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.check_circle,
+                    size: 8,
+                    color: Colors.green,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Stablecoin',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        );
     }
   }
 }
@@ -422,8 +501,8 @@ class RealtimePriceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final priceUpdates = ref.watch(realtimePriceUpdatesProvider);
-    final priceUpdate = priceUpdates[symbol];
+    final marketPrices = ref.watch(marketPriceProvider);
+    final marketPrice = marketPrices[symbol];
 
     return Card(
       child: Padding(
@@ -433,7 +512,7 @@ class RealtimePriceCard extends ConsumerWidget {
           children: [
             if (title != null) ...[
               Text(
-                title!,
+                title ?? '',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -446,9 +525,9 @@ class RealtimePriceCard extends ConsumerWidget {
               showChangeIndicator: true,
               showTimestamp: true,
             ),
-            if (showMetrics && priceUpdate != null) ...[
+            if (showMetrics && marketPrice != null) ...[
               const SizedBox(height: 12),
-              _buildMetrics(theme, priceUpdate),
+              _buildMetrics(theme, marketPrice),
             ],
           ],
         ),
@@ -456,7 +535,7 @@ class RealtimePriceCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetrics(ThemeData theme, PriceUpdate priceUpdate) {
+  Widget _buildMetrics(ThemeData theme, MarketPrice marketPrice) {
     return Column(
       children: [
         Row(
@@ -467,7 +546,7 @@ class RealtimePriceCard extends ConsumerWidget {
               style: theme.textTheme.bodySmall,
             ),
             Text(
-              priceUpdate.source.replaceAll('_', ' ').toUpperCase(),
+              marketPrice.source.replaceAll('_', ' ').toUpperCase(),
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
@@ -486,15 +565,15 @@ class RealtimePriceCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  priceUpdate.isFresh ? Icons.check_circle : Icons.warning,
+                  marketPrice.isFresh ? Icons.check_circle : Icons.warning,
                   size: 12,
-                  color: priceUpdate.isFresh ? Colors.green : Colors.orange,
+                  color: marketPrice.isFresh ? Colors.green : Colors.orange,
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  priceUpdate.isFresh ? 'Fresh' : 'Stale',
+                  marketPrice.isFresh ? 'Fresh' : 'Stale',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: priceUpdate.isFresh ? Colors.green : Colors.orange,
+                    color: marketPrice.isFresh ? Colors.green : Colors.orange,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

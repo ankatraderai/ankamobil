@@ -22,7 +22,7 @@ void main() {
       mockDio = MockDio();
       mockStorage = MockFlutterSecureStorage();
       mockGoogleSignIn = MockGoogleSignIn();
-      
+
       authService = AuthService.withDependencies(
         dio: mockDio,
         secureStorage: mockStorage,
@@ -47,7 +47,7 @@ void main() {
         expect(result.errorType, equals(AuthErrorType.userCancelled));
         expect(result.userFriendlyMessage, contains('cancelled'));
         expect(result.userFriendlyMessage, isNot(contains('error')));
-        
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
       }
@@ -67,22 +67,22 @@ void main() {
       // Property: For any network error, system should return network error message
       for (int i = 0; i < 100; i++) {
         final errorType = networkErrorTypes[i % networkErrorTypes.length];
-        
+
         // Arrange: Mock successful Google sign-in but network error on backend
         final mockGoogleUser = MockGoogleSignInAccount();
         final mockAuth = MockGoogleSignInAuthentication();
-        
+
         when(mockGoogleSignIn.signIn()).thenAnswer((_) async => mockGoogleUser);
         when(mockGoogleUser.authentication).thenAnswer((_) async => mockAuth);
         when(mockGoogleUser.email).thenReturn('test@example.com');
         when(mockGoogleUser.displayName).thenReturn('Test User');
-        when(mockGoogleUser.photoUrl).thenReturn('https://example.com/photo.jpg');
+        when(mockGoogleUser.photoUrl)
+            .thenReturn('https://example.com/photo.jpg');
         when(mockAuth.idToken).thenReturn('mock_id_token');
         when(mockAuth.accessToken).thenReturn('mock_access_token');
-        
+
         // Mock network error
-        when(mockDio.post(any, data: anyNamed('data')))
-            .thenThrow(DioException(
+        when(mockDio.post(any, data: anyNamed('data'))).thenThrow(DioException(
           requestOptions: RequestOptions(path: '/test'),
           type: errorType,
           message: 'Network error',
@@ -94,8 +94,9 @@ void main() {
         // Assert: Should return network error
         expect(result.success, isFalse);
         expect(result.errorType, equals(AuthErrorType.networkError));
-        expect(result.userFriendlyMessage.toLowerCase(), contains('connection'));
-        
+        expect(
+            result.userFriendlyMessage.toLowerCase(), contains('connection'));
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -111,18 +112,18 @@ void main() {
         // Arrange: Mock successful Google sign-in but service unavailable
         final mockGoogleUser = MockGoogleSignInAccount();
         final mockAuth = MockGoogleSignInAuthentication();
-        
+
         when(mockGoogleSignIn.signIn()).thenAnswer((_) async => mockGoogleUser);
         when(mockGoogleUser.authentication).thenAnswer((_) async => mockAuth);
         when(mockGoogleUser.email).thenReturn('test@example.com');
         when(mockGoogleUser.displayName).thenReturn('Test User');
-        when(mockGoogleUser.photoUrl).thenReturn('https://example.com/photo.jpg');
+        when(mockGoogleUser.photoUrl)
+            .thenReturn('https://example.com/photo.jpg');
         when(mockAuth.idToken).thenReturn('mock_id_token');
         when(mockAuth.accessToken).thenReturn('mock_access_token');
-        
+
         // Mock service unavailable (503)
-        when(mockDio.post(any, data: anyNamed('data')))
-            .thenThrow(DioException(
+        when(mockDio.post(any, data: anyNamed('data'))).thenThrow(DioException(
           requestOptions: RequestOptions(path: '/test'),
           type: DioExceptionType.badResponse,
           response: Response(
@@ -138,8 +139,9 @@ void main() {
         // Assert: Should return service unavailable error
         expect(result.success, isFalse);
         expect(result.errorType, equals(AuthErrorType.serviceUnavailable));
-        expect(result.userFriendlyMessage.toLowerCase(), contains('unavailable'));
-        
+        expect(
+            result.userFriendlyMessage.toLowerCase(), contains('unavailable'));
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -151,26 +153,27 @@ void main() {
     /// **Validates: Requirements 5.4**
     test('Property 21: Invalid credentials messaging', () async {
       final invalidCredentialsCodes = [401, 403];
-      
+
       // Property: For any invalid credentials error, system should return authentication failed message
       for (int i = 0; i < 100; i++) {
-        final statusCode = invalidCredentialsCodes[i % invalidCredentialsCodes.length];
-        
+        final statusCode =
+            invalidCredentialsCodes[i % invalidCredentialsCodes.length];
+
         // Arrange: Mock successful Google sign-in but invalid credentials on backend
         final mockGoogleUser = MockGoogleSignInAccount();
         final mockAuth = MockGoogleSignInAuthentication();
-        
+
         when(mockGoogleSignIn.signIn()).thenAnswer((_) async => mockGoogleUser);
         when(mockGoogleUser.authentication).thenAnswer((_) async => mockAuth);
         when(mockGoogleUser.email).thenReturn('test@example.com');
         when(mockGoogleUser.displayName).thenReturn('Test User');
-        when(mockGoogleUser.photoUrl).thenReturn('https://example.com/photo.jpg');
+        when(mockGoogleUser.photoUrl)
+            .thenReturn('https://example.com/photo.jpg');
         when(mockAuth.idToken).thenReturn('mock_id_token');
         when(mockAuth.accessToken).thenReturn('mock_access_token');
-        
+
         // Mock invalid credentials
-        when(mockDio.post(any, data: anyNamed('data')))
-            .thenThrow(DioException(
+        when(mockDio.post(any, data: anyNamed('data'))).thenThrow(DioException(
           requestOptions: RequestOptions(path: '/test'),
           type: DioExceptionType.badResponse,
           response: Response(
@@ -186,8 +189,9 @@ void main() {
         // Assert: Should return invalid credentials error
         expect(result.success, isFalse);
         expect(result.errorType, equals(AuthErrorType.invalidCredentials));
-        expect(result.userFriendlyMessage.toLowerCase(), contains('authentication'));
-        
+        expect(result.userFriendlyMessage.toLowerCase(),
+            contains('authentication'));
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -201,40 +205,41 @@ void main() {
       // Property: For any authentication error, system should log error details
       // Note: This test verifies that errors don't crash the system and return proper error responses
       // Actual log verification would require a logging framework mock
-      
+
       final errorScenarios = [
         () => DioException(
-          requestOptions: RequestOptions(path: '/test'),
-          type: DioExceptionType.connectionTimeout,
-          message: 'Connection timeout',
-        ),
+              requestOptions: RequestOptions(path: '/test'),
+              type: DioExceptionType.connectionTimeout,
+              message: 'Connection timeout',
+            ),
         () => DioException(
-          requestOptions: RequestOptions(path: '/test'),
-          type: DioExceptionType.badResponse,
-          response: Response(
-            requestOptions: RequestOptions(path: '/test'),
-            statusCode: 500,
-            statusMessage: 'Internal Server Error',
-          ),
-        ),
+              requestOptions: RequestOptions(path: '/test'),
+              type: DioExceptionType.badResponse,
+              response: Response(
+                requestOptions: RequestOptions(path: '/test'),
+                statusCode: 500,
+                statusMessage: 'Internal Server Error',
+              ),
+            ),
         () => Exception('Unexpected error'),
       ];
 
       for (int i = 0; i < 100; i++) {
         final errorGenerator = errorScenarios[i % errorScenarios.length];
-        
+
         // Arrange: Mock successful Google sign-in but error on backend
         final mockGoogleUser = MockGoogleSignInAccount();
         final mockAuth = MockGoogleSignInAuthentication();
-        
+
         when(mockGoogleSignIn.signIn()).thenAnswer((_) async => mockGoogleUser);
         when(mockGoogleUser.authentication).thenAnswer((_) async => mockAuth);
         when(mockGoogleUser.email).thenReturn('test@example.com');
         when(mockGoogleUser.displayName).thenReturn('Test User');
-        when(mockGoogleUser.photoUrl).thenReturn('https://example.com/photo.jpg');
+        when(mockGoogleUser.photoUrl)
+            .thenReturn('https://example.com/photo.jpg');
         when(mockAuth.idToken).thenReturn('mock_id_token');
         when(mockAuth.accessToken).thenReturn('mock_access_token');
-        
+
         // Mock error
         when(mockDio.post(any, data: anyNamed('data')))
             .thenThrow(errorGenerator());
@@ -247,7 +252,7 @@ void main() {
         expect(result.error, isNotNull);
         expect(result.error, isNotEmpty);
         expect(result.errorType, isNotNull);
-        
+
         // Reset mocks for next iteration
         reset(mockGoogleSignIn);
         reset(mockDio);
@@ -257,16 +262,17 @@ void main() {
 }
 
 // Mock class for GoogleSignInAuthentication
-class MockGoogleSignInAuthentication extends Mock implements GoogleSignInAuthentication {
+class MockGoogleSignInAuthentication extends Mock
+    implements GoogleSignInAuthentication {
   @override
   String? get idToken => super.noSuchMethod(
-    Invocation.getter(#idToken),
-    returnValue: null,
-  );
+        Invocation.getter(#idToken),
+        returnValue: null,
+      );
 
   @override
   String? get accessToken => super.noSuchMethod(
-    Invocation.getter(#accessToken),
-    returnValue: null,
-  );
+        Invocation.getter(#accessToken),
+        returnValue: null,
+      );
 }

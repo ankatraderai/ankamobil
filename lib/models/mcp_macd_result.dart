@@ -26,11 +26,11 @@
 /// );
 ///
 /// if (macd.isBullishCrossover) {
-///   print('🔼 Cruce alcista - Señal de compra');
+///   // Log: '🔼 Cruce alcista - Señal de compra'
 /// } else if (macd.isBearishCrossover) {
-///   print('🔽 Cruce bajista - Señal de venta');
+///   // Log: '🔽 Cruce bajista - Señal de venta'
 /// }
-/// print('Histogram: ${macd.histogram}');
+/// // Log: 'Histogram: ${macd.histogram}'
 /// ```
 class MCPMACDResult {
   /// Línea MACD (diferencia entre EMA rápida y lenta)

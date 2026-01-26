@@ -162,7 +162,8 @@ class SlTpUpdater extends _$SlTpUpdater {
     double? takeProfit,
   }) async {
     if (stopLoss == null && takeProfit == null) {
-      throw ArgumentError('At least one of stopLoss or takeProfit must be provided');
+      throw ArgumentError(
+          'At least one of stopLoss or takeProfit must be provided');
     }
 
     state = const AsyncValue.loading();

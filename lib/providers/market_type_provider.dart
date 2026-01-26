@@ -125,8 +125,8 @@ final leverageProvider = StateNotifierProvider<LeverageNotifier, double>((ref) {
 /// notifier.setLeverage(150.0); // Rejected if exceeds max for market type
 ///
 /// // Check limits
-/// print('Max: ${notifier.maxLeverage}');
-/// print('Min: ${notifier.minLeverage}');
+/// // Log: 'Max: ${notifier.maxLeverage}'
+/// // Log: 'Min: ${notifier.minLeverage}'
 /// ```
 class LeverageNotifier extends StateNotifier<double> {
   /// The market type this notifier is associated with.

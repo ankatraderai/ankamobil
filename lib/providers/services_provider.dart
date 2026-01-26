@@ -29,6 +29,8 @@ import '../services/integrated_analysis_service.dart';
 import '../services/matp_api_client.dart';
 import '../services/matp_delivery_service.dart';
 import '../services/access_level_service.dart';
+import '../services/pattern_recognition_service.dart';
+import '../services/funding_rate_service.dart';
 import 'dart:developer' as developer;
 
 part 'services_provider.g.dart';
@@ -560,4 +562,38 @@ EnhancedTechnicalIndicatorsService enhancedTechnicalIndicatorsService(
 MCPToolsService mcpToolsService(McpToolsServiceRef ref) {
   final mcpService = ref.watch(mcpServiceProvider);
   return MCPToolsService(mcpService);
+}
+
+/// Provider for Pattern Recognition Service
+///
+/// Service for detecting technical patterns, support/resistance levels,
+/// and generating trading signals:
+/// - Pattern detection (head and shoulders, double tops/bottoms, triangles)
+/// - Support and resistance level identification
+/// - Trading signal generation from patterns and levels
+/// - Pattern validation and statistics
+/// - Pattern completion notifications
+///
+/// Uses MCP tools for advanced pattern recognition and analysis.
+@riverpod
+PatternRecognitionService patternRecognitionService(
+  PatternRecognitionServiceRef ref,
+) {
+  final mcpService = ref.watch(mcpServiceProvider);
+  return PatternRecognitionService(mcpService);
+}
+
+/// Provider for Funding Rate Service
+///
+/// Service for managing funding rates in futures trading:
+/// - Get current funding rates for trading pairs
+/// - Create funding rate alerts
+/// - Get historical funding rate data
+/// - Analyze funding rate trends
+///
+/// Uses MCP tools for funding rate data and alert management.
+@riverpod
+FundingRateService fundingRateService(FundingRateServiceRef ref) {
+  final mcpService = ref.watch(mcpServiceProvider);
+  return FundingRateService(mcpService);
 }

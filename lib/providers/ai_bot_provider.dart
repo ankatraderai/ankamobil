@@ -8,7 +8,7 @@ import '../models/trading_position.dart';
 import '../services/ai_bot_service.dart';
 import '../services/logging_service.dart';
 import '../utils/retry_helper.dart';
-import '../utils/error_handler.dart';
+import '../utils/error_utils.dart';
 import '../exceptions/trading_api_exceptions.dart';
 import 'api_client_provider.dart';
 import 'services_provider.dart' as services;

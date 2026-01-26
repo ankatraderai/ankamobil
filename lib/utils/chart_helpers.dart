@@ -255,7 +255,8 @@ LinearGradient getChartGradient({
   int? index,
   Color? color,
 }) {
-  final baseColor = color ?? (index != null ? getChartColor(index) : AppColors.primary);
+  final baseColor =
+      color ?? (index != null ? getChartColor(index) : AppColors.primary);
 
   return LinearGradient(
     colors: [

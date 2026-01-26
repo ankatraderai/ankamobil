@@ -45,8 +45,8 @@ class NetworkHelper {
   }) async {
     try {
       // Intenta hacer lookup a un DNS confiable
-      final result = await InternetAddress.lookup('google.com')
-          .timeout(timeout);
+      final result =
+          await InternetAddress.lookup('google.com').timeout(timeout);
 
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } on SocketException catch (_) {
@@ -198,9 +198,8 @@ class NetworkHelper {
       final ipMap = <String, List<String>>{};
 
       for (final interface in interfaces) {
-        final addresses = interface.addresses
-            .map((addr) => addr.address)
-            .toList();
+        final addresses =
+            interface.addresses.map((addr) => addr.address).toList();
 
         ipMap[interface.name] = addresses;
       }
@@ -283,9 +282,7 @@ class NetworkHelper {
     }
 
     // Staging o desarrollo
-    return developmentUrl ??
-        stagingUrl ??
-        ApiEndpoints.baseUrl;
+    return developmentUrl ?? stagingUrl ?? ApiEndpoints.baseUrl;
   }
 
   /// Configura la URL de WebSocket según el ambiente
@@ -597,9 +594,11 @@ class NetworkHelper {
   /// NetworkHelper.printDiagnosticReport(report);
   /// ```
   static void printDiagnosticReport(Map<String, dynamic> diagnostics) {
-    developer.log('========================================', name: 'NetworkHelper');
+    developer.log('========================================',
+        name: 'NetworkHelper');
     developer.log('Network Diagnostic Report', name: 'NetworkHelper');
-    developer.log('========================================', name: 'NetworkHelper');
+    developer.log('========================================',
+        name: 'NetworkHelper');
 
     developer.log(
       'Internet Connection: ${diagnostics['internetConnection'] ? 'OK' : 'FAILED'}',
@@ -638,6 +637,7 @@ class NetworkHelper {
       name: 'NetworkHelper',
     );
 
-    developer.log('========================================', name: 'NetworkHelper');
+    developer.log('========================================',
+        name: 'NetworkHelper');
   }
 }

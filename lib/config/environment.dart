@@ -67,10 +67,10 @@ class Environment {
     defaultValue: '10600',
   );
 
-  /// WebSocket port
+  /// WebSocket port (Gateway port for WebSocket connections)
   static const String _wsPort = String.fromEnvironment(
     'WS_PORT',
-    defaultValue: '10600',
+    defaultValue: '9090', // Gateway port for WebSocket
   );
 
   // Getters for environment values

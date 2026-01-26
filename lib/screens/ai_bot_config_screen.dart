@@ -5,11 +5,11 @@ import '../l10n/l10n_export.dart';
 import '../config/app_theme.dart';
 import '../widgets/tiktok_modal.dart';
 import '../widgets/market_type_selector.dart';
+import '../widgets/error_display.dart';
 import '../models/market_type.dart';
 import '../models/bot_config.dart';
 import '../providers/ai_bot_provider.dart';
 import '../providers/trading_pairs_provider.dart';
-import '../utils/error_handler.dart';
 
 /// Enhanced AI Bot Management Screen - Comprehensive bot management
 ///

@@ -32,7 +32,7 @@ class PushNotification {
     Map<String, dynamic>? data,
   }) {
     final notificationType = _parseNotificationType(data?['type']);
-    
+
     return PushNotification(
       id: messageId,
       title: title,
@@ -102,7 +102,7 @@ class PushNotification {
 
   static NotificationType _parseNotificationType(String? typeStr) {
     if (typeStr == null) return NotificationType.general;
-    
+
     try {
       return NotificationType.values.firstWhere(
         (e) => e.name == typeStr,

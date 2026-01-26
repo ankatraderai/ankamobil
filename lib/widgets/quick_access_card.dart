@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../screens/ai_dashboard_screen.dart';
 import '../screens/ai_bot_config_screen.dart';
-import '../screens/comprehensive_analysis_screen.dart';
-import '../screens/trading_hub_screen.dart';
-import '../screens/hedge_mode_screen.dart';
 import '../screens/stop_loss_management_screen.dart';
+import '../screens/portfolio_overview_page.dart';
+import '../screens/scalping_screen.dart';
+import '../screens/technical_indicators_page.dart';
 import 'adaptive_card.dart';
 
 /// Enhanced quick access widget with improved UX and gesture support
@@ -49,7 +48,7 @@ class _QuickAccessCardState extends State<QuickAccessCard>
     return Card(
       elevation: 4,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -107,43 +106,36 @@ class _QuickAccessCardState extends State<QuickAccessCard>
                     crossAxisSpacing: spacing,
                     childAspectRatio: aspectRatio,
                   ),
-                  itemCount: 6,
+                  itemCount: 5,
                   itemBuilder: (context, index) {
                     final items = [
                       {
-                        'icon': Icons.psychology,
-                        'label': 'Dashboard IA',
-                        'subtitle': 'Análisis inteligente',
+                        'icon': Icons.account_balance_wallet,
+                        'label': 'Portfolio',
+                        'subtitle': 'Métricas avanzadas',
+                        'color': Colors.green,
+                        'onTap': () => _navigateToPortfolio(context),
+                      },
+                      {
+                        'icon': Icons.candlestick_chart,
+                        'label': 'Indicators',
+                        'subtitle': 'Análisis técnico',
                         'color': Colors.purple,
-                        'onTap': () => _navigateToAIDashboard(context),
+                        'onTap': () => _navigateToIndicators(context),
+                      },
+                      {
+                        'icon': Icons.flash_on,
+                        'label': 'Scalping',
+                        'subtitle': 'Trading rápido',
+                        'color': Colors.orange,
+                        'onTap': () => _navigateToScalping(context),
                       },
                       {
                         'icon': Icons.smart_toy,
-                        'label': 'Bot Autónomo',
+                        'label': 'AI Bot',
                         'subtitle': 'Trading automático',
-                        'color': Colors.orange,
-                        'onTap': () => _navigateToBotControl(context),
-                      },
-                      {
-                        'icon': Icons.insights,
-                        'label': 'Análisis Pro',
-                        'subtitle': 'Multi-timeframe',
                         'color': Colors.blue,
-                        'onTap': () => _navigateToAnalysis(context),
-                      },
-                      {
-                        'icon': Icons.dashboard_customize,
-                        'label': 'Trading Hub',
-                        'subtitle': 'Interfaz unificada',
-                        'color': Colors.green,
-                        'onTap': () => _navigateToTradingHub(context),
-                      },
-                      {
-                        'icon': Icons.swap_horizontal_circle,
-                        'label': 'Hedge Mode',
-                        'subtitle': 'Trading avanzado',
-                        'color': Colors.indigo,
-                        'onTap': () => _navigateToHedgeMode(context),
+                        'onTap': () => _navigateToBotControl(context),
                       },
                       {
                         'icon': Icons.security,
@@ -243,11 +235,11 @@ class _QuickAccessCardState extends State<QuickAccessCard>
     );
   }
 
-  void _navigateToAIDashboard(BuildContext context) {
+  void _navigateToPortfolio(BuildContext context) {
     Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const AIDashboardScreen(),
+            const PortfolioOverviewPage(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
             position: animation.drive(
@@ -279,11 +271,11 @@ class _QuickAccessCardState extends State<QuickAccessCard>
     );
   }
 
-  void _navigateToAnalysis(BuildContext context) {
+  void _navigateToIndicators(BuildContext context) {
     Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const ComprehensiveAnalysisScreen(),
+            const TechnicalIndicatorsPage(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
             position: animation.drive(
@@ -297,29 +289,11 @@ class _QuickAccessCardState extends State<QuickAccessCard>
     );
   }
 
-  void _navigateToTradingHub(BuildContext context) {
+  void _navigateToScalping(BuildContext context) {
     Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const TradingHubScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return SlideTransition(
-            position: animation.drive(
-              Tween(begin: const Offset(1.0, 0.0), end: Offset.zero)
-                  .chain(CurveTween(curve: Curves.easeInOut)),
-            ),
-            child: child,
-          );
-        },
-      ),
-    );
-  }
-
-  void _navigateToHedgeMode(BuildContext context) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const HedgeModeScreen(),
+            const ScalpingScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
             position: animation.drive(

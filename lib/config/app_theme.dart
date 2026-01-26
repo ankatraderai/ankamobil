@@ -21,7 +21,6 @@ class AppTheme {
     brightness: Brightness.light,
     primaryColor: _lightPrimary,
     scaffoldBackgroundColor: _lightBackground,
-
     colorScheme: const ColorScheme.light(
       primary: _lightPrimary,
       secondary: _lightSecondary,
@@ -32,7 +31,6 @@ class AppTheme {
       onSurface: Color(0xFF111827),
       onError: Colors.white,
     ),
-
     appBarTheme: const AppBarTheme(
       backgroundColor: _lightSurface,
       foregroundColor: Color(0xFF111827),
@@ -40,7 +38,6 @@ class AppTheme {
       centerTitle: true,
       iconTheme: IconThemeData(color: Color(0xFF111827)),
     ),
-
     cardTheme: CardThemeData(
       color: _lightSurface,
       elevation: 2,
@@ -48,7 +45,6 @@ class AppTheme {
         borderRadius: BorderRadius.circular(12),
       ),
     ),
-
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: _lightPrimary,
@@ -59,7 +55,6 @@ class AppTheme {
         ),
       ),
     ),
-
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: _lightSurface,
@@ -76,11 +71,9 @@ class AppTheme {
         borderSide: const BorderSide(color: _lightPrimary, width: 2),
       ),
     ),
-
     iconTheme: const IconThemeData(
       color: Color(0xFF6B7280),
     ),
-
     textTheme: const TextTheme(
       displayLarge: TextStyle(
         fontSize: 32,
@@ -124,7 +117,6 @@ class AppTheme {
     brightness: Brightness.dark,
     primaryColor: _darkPrimary,
     scaffoldBackgroundColor: _darkBackground,
-
     colorScheme: const ColorScheme.dark(
       primary: _darkPrimary,
       secondary: _darkSecondary,
@@ -135,7 +127,6 @@ class AppTheme {
       onSurface: Color(0xFFF9FAFB),
       onError: Colors.white,
     ),
-
     appBarTheme: const AppBarTheme(
       backgroundColor: _darkSurface,
       foregroundColor: Color(0xFFF9FAFB),
@@ -143,7 +134,6 @@ class AppTheme {
       centerTitle: true,
       iconTheme: IconThemeData(color: Color(0xFFF9FAFB)),
     ),
-
     cardTheme: CardThemeData(
       color: _darkSurface,
       elevation: 2,
@@ -151,7 +141,6 @@ class AppTheme {
         borderRadius: BorderRadius.circular(12),
       ),
     ),
-
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: _darkPrimary,
@@ -162,7 +151,6 @@ class AppTheme {
         ),
       ),
     ),
-
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: _darkSurface,
@@ -179,11 +167,9 @@ class AppTheme {
         borderSide: const BorderSide(color: _darkPrimary, width: 2),
       ),
     ),
-
     iconTheme: const IconThemeData(
       color: Color(0xFF9CA3AF),
     ),
-
     textTheme: const TextTheme(
       displayLarge: TextStyle(
         fontSize: 32,

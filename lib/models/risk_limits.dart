@@ -98,8 +98,7 @@ class RiskLimitsModel {
   /// Helper to check if approaching daily loss limit (>80% of max)
   bool get isApproachingDailyLossLimit {
     if (parameters.maxDailyLossUsd <= 0) return false;
-    return dailyPnl < 0 &&
-        dailyPnl.abs() >= (parameters.maxDailyLossUsd * 0.8);
+    return dailyPnl < 0 && dailyPnl.abs() >= (parameters.maxDailyLossUsd * 0.8);
   }
 
   /// Helper to check if at max consecutive losses

@@ -23,14 +23,6 @@ class _MultiTimeframeScreenState extends ConsumerState<MultiTimeframeScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  final List<String> _availableSymbols = [
-    'BTCUSDT',
-    'ETHUSDT',
-    'BNBUSDT',
-    'SOLUSDT',
-    'ADAUSDT',
-  ];
-
   final List<Timeframe> _timeframes = [
     Timeframe.m1,
     Timeframe.m3,

@@ -788,7 +788,8 @@ extension PositionExtension on Position {
   bool isNearStopLoss({double threshold = 5.0}) {
     if (stopLoss == null) return false;
 
-    final distancePercent = ((currentPrice - stopLoss!).abs() / entryPrice) * 100;
+    final distancePercent =
+        ((currentPrice - stopLoss!).abs() / entryPrice) * 100;
     return distancePercent <= threshold;
   }
 
@@ -803,7 +804,8 @@ extension PositionExtension on Position {
   bool isNearTakeProfit({double threshold = 5.0}) {
     if (takeProfit == null) return false;
 
-    final distancePercent = ((currentPrice - takeProfit!).abs() / entryPrice) * 100;
+    final distancePercent =
+        ((currentPrice - takeProfit!).abs() / entryPrice) * 100;
     return distancePercent <= threshold;
   }
 
@@ -837,4 +839,3 @@ extension PositionExtension on Position {
 }
 
 // Importación necesaria para pow
-

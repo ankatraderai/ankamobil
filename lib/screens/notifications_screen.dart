@@ -112,7 +112,8 @@ class NotificationsScreen extends ConsumerWidget {
     // Mostrar detalles de la notificación
     showDialog(
       context: context,
-      builder: (context) => _NotificationDetailDialog(notification: notification),
+      builder: (context) =>
+          _NotificationDetailDialog(notification: notification),
     );
   }
 
@@ -121,7 +122,8 @@ class NotificationsScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Eliminar todas'),
-        content: const Text('¿Estás seguro de que deseas eliminar todas las notificaciones?'),
+        content: const Text(
+            '¿Estás seguro de que deseas eliminar todas las notificaciones?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -166,7 +168,9 @@ class _NotificationTile extends StatelessWidget {
       onDismissed: (_) => onDismiss(),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: notification.isRead ? Colors.grey : Theme.of(context).primaryColor,
+          backgroundColor: notification.isRead
+              ? Colors.grey
+              : Theme.of(context).primaryColor,
           child: Text(
             notification.type.icon,
             style: const TextStyle(fontSize: 20),
@@ -175,7 +179,8 @@ class _NotificationTile extends StatelessWidget {
         title: Text(
           notification.title,
           style: TextStyle(
-            fontWeight: notification.isRead ? FontWeight.normal : FontWeight.bold,
+            fontWeight:
+                notification.isRead ? FontWeight.normal : FontWeight.bold,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

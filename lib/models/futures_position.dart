@@ -41,7 +41,8 @@ class FuturesPosition {
       size: (json['size'] as num).toDouble(),
       entryPrice: (json['entry_price'] as num).toDouble(),
       currentPrice: (json['current_price'] as num?)?.toDouble() ??
-                    (json['mark_price'] as num?)?.toDouble() ?? 0.0,
+          (json['mark_price'] as num?)?.toDouble() ??
+          0.0,
       unrealizedPnl: (json['unrealized_pnl'] as num).toDouble(),
       realizedPnl: (json['realized_pnl'] as num?)?.toDouble() ?? 0.0,
       leverage: json['leverage'] as int,
@@ -130,7 +131,8 @@ class FuturesPositionsResponse {
       positions: (json['positions'] as List)
           .map((e) => FuturesPosition.fromJson(e as Map<String, dynamic>))
           .toList(),
-      totalUnrealizedPnl: (json['total_unrealized_pnl'] as num?)?.toDouble() ?? 0.0,
+      totalUnrealizedPnl:
+          (json['total_unrealized_pnl'] as num?)?.toDouble() ?? 0.0,
     );
   }
 

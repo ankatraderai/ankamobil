@@ -191,6 +191,8 @@ class WebSocketStatusIndicator extends ConsumerWidget {
         return Icons.wifi;
       case WebSocketConnectionState.connecting:
         return Icons.wifi_find;
+      case WebSocketConnectionState.unavailable:
+        return Icons.cloud_off;
       case WebSocketConnectionState.error:
         return Icons.wifi_off;
       case WebSocketConnectionState.disconnected:
@@ -205,6 +207,8 @@ class WebSocketStatusIndicator extends ConsumerWidget {
         return Colors.green;
       case WebSocketConnectionState.connecting:
         return Colors.orange;
+      case WebSocketConnectionState.unavailable:
+        return Colors.grey;
       case WebSocketConnectionState.error:
         return Colors.red;
       case WebSocketConnectionState.disconnected:
@@ -218,6 +222,8 @@ class WebSocketStatusIndicator extends ConsumerWidget {
       case WebSocketConnectionState.connected:
         return ConnectionStatusColor.success;
       case WebSocketConnectionState.connecting:
+        return ConnectionStatusColor.warning;
+      case WebSocketConnectionState.unavailable:
         return ConnectionStatusColor.warning;
       case WebSocketConnectionState.error:
         return ConnectionStatusColor.error;

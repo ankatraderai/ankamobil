@@ -54,7 +54,8 @@ class AlertConfig {
       enabled: json['enabled'] as bool? ?? false,
       telegramToken: json['telegram_token'] as String?,
       telegramChatId: json['telegram_chat_id'] as String?,
-      pushNotificationsEnabled: json['push_notifications_enabled'] as bool? ?? true,
+      pushNotificationsEnabled:
+          json['push_notifications_enabled'] as bool? ?? true,
       emailEnabled: json['email_enabled'] as bool? ?? false,
       emailAddress: json['email_address'] as String?,
       rules: json['rules'] != null
@@ -113,8 +114,7 @@ class AlertConfig {
   }
 
   @override
-  String toString() =>
-      'AlertConfig(enabled: $enabled, rules: ${rules.length})';
+  String toString() => 'AlertConfig(enabled: $enabled, rules: ${rules.length})';
 }
 
 /// Individual alert rule definition

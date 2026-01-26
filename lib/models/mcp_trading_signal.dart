@@ -12,9 +12,10 @@
 /// );
 ///
 /// final signal = analysis.signal;
-/// print('Signal: ${signal.type} (${signal.strength}%)');
-/// print('Confidence: ${signal.confidence}%');
-/// print('Reasons: ${signal.reasons.join(", ")}');
+/// // Log trading signal:
+/// // 'Signal: ${signal.type} (${signal.strength}%)'
+/// // 'Confidence: ${signal.confidence}%'
+/// // 'Reasons: ${signal.reasons.join(", ")}'
 /// ```
 class MCPTradingSignal {
   /// Tipo de señal: 'BUY', 'SELL', 'HOLD'

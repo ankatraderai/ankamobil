@@ -223,8 +223,6 @@ class OAuthConfigValidator {
 
   /// Genera un resumen de la validación
   static void _generateValidationSummary(OAuthConfigValidationResult result) {
-    final totalIssues = result.errors.length + result.warnings.length;
-
     if (result.errors.isEmpty && result.warnings.isEmpty) {
       result.summary = '✅ OAuth configuration is fully valid';
       result.isValid = true;

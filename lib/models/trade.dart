@@ -188,19 +188,19 @@ class Trade {
     if (identical(this, other)) return true;
 
     return other is Trade &&
-      other.id == id &&
-      other.orderId == orderId &&
-      other.symbol == symbol &&
-      other.side == side &&
-      other.type == type &&
-      other.price == price &&
-      other.size == size &&
-      other.status == status &&
-      other.latencyMs == latencyMs &&
-      other.timestamp == timestamp &&
-      other.fee == fee &&
-      other.feeCurrency == feeCurrency &&
-      other.slippagePct == slippagePct;
+        other.id == id &&
+        other.orderId == orderId &&
+        other.symbol == symbol &&
+        other.side == side &&
+        other.type == type &&
+        other.price == price &&
+        other.size == size &&
+        other.status == status &&
+        other.latencyMs == latencyMs &&
+        other.timestamp == timestamp &&
+        other.fee == fee &&
+        other.feeCurrency == feeCurrency &&
+        other.slippagePct == slippagePct;
   }
 
   @override

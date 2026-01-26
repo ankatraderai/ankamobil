@@ -18,9 +18,10 @@
 /// );
 ///
 /// final orderBook = MCPOrderBook.fromJson(result);
-/// print('Best bid: \$${orderBook.bestBid?.price}');
-/// print('Best ask: \$${orderBook.bestAsk?.price}');
-/// print('Spread: \$${orderBook.spread}');
+/// // Log order book data:
+/// // 'Best bid: \$${orderBook.bestBid?.price}'
+/// // 'Best ask: \$${orderBook.bestAsk?.price}'
+/// // 'Spread: \$${orderBook.spread}'
 /// ```
 class MCPOrderBook {
   /// Lista de órdenes de compra (bids) ordenadas por precio descendente
@@ -129,9 +130,8 @@ class MCPOrderBook {
     for (final ask in asks) {
       if (remainingAmount <= 0) break;
 
-      final volumeAtThisLevel = ask.amount < remainingAmount
-          ? ask.amount
-          : remainingAmount;
+      final volumeAtThisLevel =
+          ask.amount < remainingAmount ? ask.amount : remainingAmount;
 
       totalCost += volumeAtThisLevel * ask.price;
       remainingAmount -= volumeAtThisLevel;
@@ -153,9 +153,8 @@ class MCPOrderBook {
     for (final bid in bids) {
       if (remainingAmount <= 0) break;
 
-      final volumeAtThisLevel = bid.amount < remainingAmount
-          ? bid.amount
-          : remainingAmount;
+      final volumeAtThisLevel =
+          bid.amount < remainingAmount ? bid.amount : remainingAmount;
 
       totalRevenue += volumeAtThisLevel * bid.price;
       remainingAmount -= volumeAtThisLevel;
@@ -284,7 +283,8 @@ class OrderBookEntry {
     final map = json as Map<String, dynamic>;
     return OrderBookEntry(
       price: (map['price'] as num).toDouble(),
-      amount: (map['amount'] ?? map['size'] ?? map['quantity'] as num).toDouble(),
+      amount:
+          (map['amount'] ?? map['size'] ?? map['quantity'] as num).toDouble(),
     );
   }
 

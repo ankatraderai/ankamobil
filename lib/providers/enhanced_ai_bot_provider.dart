@@ -9,7 +9,7 @@ import '../services/ai_bot_service.dart';
 import '../services/optimized_data_flow_service.dart';
 import '../services/logging_service.dart';
 import '../utils/retry_helper.dart';
-import '../utils/error_handler.dart';
+import '../utils/error_utils.dart';
 import '../exceptions/trading_api_exceptions.dart';
 import 'services_provider.dart' as services;
 import 'optimized_data_flow_provider.dart';

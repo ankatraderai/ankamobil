@@ -52,9 +52,17 @@ class _EnhancedBacktestingScreenState
   OptimizationResult? _currentOptimizationResult;
   Map<String, dynamic>? _currentComparisonResult;
 
+  // Progress tracking
+  bool _isRunningBacktest = false;
+  final bool _isRunningOptimization = false;
+  final bool _isRunningComparison = false;
+  double _progress = 0.0;
+  String _progressMessage = '';
+
   @override
   void initState() {
     super.initState();
+    // NEW - Task 23: Add walk-forward and comparison tabs
     _tabController = TabController(length: 4, vsync: this);
   }
 
@@ -99,7 +107,7 @@ class _EnhancedBacktestingScreenState
 
   Widget _buildBacktestTab(ThemeData theme, L10n l10n) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -113,13 +121,39 @@ class _EnhancedBacktestingScreenState
 
           // Run Button
           FilledButton.icon(
-            onPressed: () => _runBacktest(l10n),
-            icon: const Icon(Icons.play_arrow),
-            label: Text('Run ${_backtestingMode.toUpperCase()} Backtest'),
+            onPressed: _isRunningBacktest ? null : () => _runBacktest(l10n),
+            icon: _isRunningBacktest
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.play_arrow),
+            label: Text(_isRunningBacktest
+                ? 'Running...'
+                : 'Run ${_backtestingMode.toUpperCase()} Backtest'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.all(16),
             ),
           ),
+
+          // Progress indicator
+          if (_isRunningBacktest) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    LinearProgressIndicator(value: _progress),
+                    const SizedBox(height: 8),
+                    Text(_progressMessage),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 24),
 
           // Results
@@ -147,13 +181,40 @@ class _EnhancedBacktestingScreenState
 
           // Run Button
           FilledButton.icon(
-            onPressed: () => _runOptimization(l10n),
-            icon: const Icon(Icons.tune),
-            label: Text('Run ${_backtestingMode.toUpperCase()} Optimization'),
+            onPressed:
+                _isRunningOptimization ? null : () => _runOptimization(l10n),
+            icon: _isRunningOptimization
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.tune),
+            label: Text(_isRunningOptimization
+                ? 'Optimizing...'
+                : 'Run ${_backtestingMode.toUpperCase()} Optimization'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.all(16),
             ),
           ),
+
+          // Progress indicator
+          if (_isRunningOptimization) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    LinearProgressIndicator(value: _progress),
+                    const SizedBox(height: 8),
+                    Text(_progressMessage),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 24),
 
           // Results
@@ -186,14 +247,39 @@ class _EnhancedBacktestingScreenState
 
           // Run Button
           FilledButton.icon(
-            onPressed: () => _runComparison(l10n),
-            icon: const Icon(Icons.compare),
-            label:
-                Text('Compare Strategies (${_backtestingMode.toUpperCase()})'),
+            onPressed: _isRunningComparison ? null : () => _runComparison(l10n),
+            icon: _isRunningComparison
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.compare),
+            label: Text(_isRunningComparison
+                ? 'Comparing...'
+                : 'Compare Strategies (${_backtestingMode.toUpperCase()})'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.all(16),
             ),
           ),
+
+          // Progress indicator
+          if (_isRunningComparison) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    LinearProgressIndicator(value: _progress),
+                    const SizedBox(height: 8),
+                    Text(_progressMessage),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 24),
 
           // Results
@@ -229,7 +315,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildModeSelectionCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -243,29 +329,112 @@ class _EnhancedBacktestingScreenState
             Row(
               children: [
                 Expanded(
-                  child: RadioListTile<String>(
-                    value: 'rest',
-                    groupValue: _backtestingMode,
-                    onChanged: (value) {
+                  child: InkWell(
+                    onTap: () {
                       setState(() {
-                        _backtestingMode = value!;
+                        _backtestingMode = 'rest';
                       });
                     },
-                    title: const Text('REST API'),
-                    subtitle: const Text('Traditional backtesting service'),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: _backtestingMode == 'rest'
+                              ? theme.colorScheme.primary
+                              : theme.dividerColor,
+                          width: _backtestingMode == 'rest' ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        color: _backtestingMode == 'rest'
+                            ? theme.colorScheme.primaryContainer
+                                .withValues(alpha: 0.2)
+                            : null,
+                      ),
+                      child: Row(
+                        children: [
+                          Radio<String>(
+                            value: 'rest',
+                            groupValue: _backtestingMode,
+                            onChanged: (value) {
+                              setState(() {
+                                _backtestingMode = value!;
+                              });
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'REST API',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  'Traditional backtesting service',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: RadioListTile<String>(
-                    value: 'mcp',
-                    groupValue: _backtestingMode,
-                    onChanged: (value) {
+                  child: InkWell(
+                    onTap: () {
                       setState(() {
-                        _backtestingMode = value!;
+                        _backtestingMode = 'mcp';
                       });
                     },
-                    title: const Text('MCP Tools'),
-                    subtitle: const Text('Direct MCP tool access'),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: _backtestingMode == 'mcp'
+                              ? theme.colorScheme.primary
+                              : theme.dividerColor,
+                          width: _backtestingMode == 'mcp' ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        color: _backtestingMode == 'mcp'
+                            ? theme.colorScheme.primaryContainer
+                                .withValues(alpha: 0.2)
+                            : null,
+                      ),
+                      child: Row(
+                        children: [
+                          Radio<String>(
+                            value: 'mcp',
+                            groupValue: _backtestingMode,
+                            onChanged: (value) {
+                              setState(() {
+                                _backtestingMode = value!;
+                              });
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'MCP Tools',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  'Direct MCP tool access',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -309,7 +478,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildBacktestConfigCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -406,7 +575,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildOptimizationConfigCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -480,7 +649,7 @@ class _EnhancedBacktestingScreenState
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -522,7 +691,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildComparisonConfigCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -586,7 +755,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildMCPToolsInfoCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -647,7 +816,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildAvailableStrategiesCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -701,7 +870,7 @@ class _EnhancedBacktestingScreenState
   Widget _buildPerformanceComparisonCard(ThemeData theme, L10n l10n) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -801,7 +970,7 @@ class _EnhancedBacktestingScreenState
       ThemeData theme, L10n l10n, BacktestResult result) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -851,19 +1020,33 @@ class _EnhancedBacktestingScreenState
               ],
             ),
             const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => BacktestResultsScreen(
-                      backtestId: result.id,
-                      initialResult: _convertToMCPBacktestResult(result),
-                    ),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => BacktestResultsScreen(
+                            backtestId: result.id,
+                            initialResult: _convertToMCPBacktestResult(result),
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.visibility),
+                    label: const Text('View Details'),
                   ),
-                );
-              },
-              icon: const Icon(Icons.visibility),
-              label: const Text('View Detailed Results'),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _exportBacktestResults(result),
+                    icon: const Icon(Icons.download),
+                    label: const Text('Export'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -875,7 +1058,7 @@ class _EnhancedBacktestingScreenState
       ThemeData theme, L10n l10n, OptimizationResult result) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -961,7 +1144,7 @@ class _EnhancedBacktestingScreenState
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1044,6 +1227,12 @@ class _EnhancedBacktestingScreenState
   }
 
   Future<void> _runBacktest(L10n l10n) async {
+    setState(() {
+      _isRunningBacktest = true;
+      _progress = 0.0;
+      _progressMessage = 'Initializing backtest...';
+    });
+
     try {
       HapticFeedback.mediumImpact();
 
@@ -1051,10 +1240,20 @@ class _EnhancedBacktestingScreenState
       final initialCapital =
           double.tryParse(_initialCapitalController.text) ?? 10000.0;
 
+      setState(() {
+        _progress = 0.2;
+        _progressMessage = 'Fetching historical data...';
+      });
+
       if (_backtestingMode == 'mcp') {
         // Use MCP tools
         final mcpService =
             MCPBacktestingService(ref.read(mcpToolsServiceProvider));
+
+        setState(() {
+          _progress = 0.4;
+          _progressMessage = 'Running MCP backtest...';
+        });
 
         final mcpResult = await mcpService.runBacktest(
           symbol: symbol,
@@ -1063,6 +1262,11 @@ class _EnhancedBacktestingScreenState
           endDate: _endDate,
           initialCapital: initialCapital,
         );
+
+        setState(() {
+          _progress = 0.8;
+          _progressMessage = 'Processing results...';
+        });
 
         final config = BacktestConfig(
           symbol: symbol,
@@ -1076,9 +1280,16 @@ class _EnhancedBacktestingScreenState
 
         setState(() {
           _currentBacktestResult = result;
+          _progress = 1.0;
+          _progressMessage = 'Complete!';
         });
       } else {
         // Use REST API
+        setState(() {
+          _progress = 0.4;
+          _progressMessage = 'Running REST backtest...';
+        });
+
         final config = BacktestConfig(
           symbol: symbol,
           strategy: _selectedStrategy,
@@ -1089,11 +1300,19 @@ class _EnhancedBacktestingScreenState
 
         final backtestId =
             await ref.read(backtestRunnerProvider.notifier).run(config);
+
+        setState(() {
+          _progress = 0.7;
+          _progressMessage = 'Fetching results...';
+        });
+
         final result =
             await ref.read(backtestResultProvider(backtestId).future);
 
         setState(() {
           _currentBacktestResult = result;
+          _progress = 1.0;
+          _progressMessage = 'Complete!';
         });
       }
 
@@ -1115,6 +1334,10 @@ class _EnhancedBacktestingScreenState
           ),
         );
       }
+    } finally {
+      setState(() {
+        _isRunningBacktest = false;
+      });
     }
   }
 
@@ -1286,5 +1509,66 @@ class _EnhancedBacktestingScreenState
       profitFactor: result.metrics.profitFactor,
       trades: mcpTrades,
     );
+  }
+
+  /// Export backtest results to CSV
+  Future<void> _exportBacktestResults(BacktestResult result) async {
+    try {
+      final csv = StringBuffer();
+
+      // Header
+      csv.writeln('Backtest Results Export');
+      csv.writeln('Generated: ${DateTime.now()}');
+      csv.writeln('Symbol: ${result.config.symbol}');
+      csv.writeln('Strategy: ${result.config.strategy}');
+      csv.writeln(
+          'Period: ${DateFormat('yyyy-MM-dd').format(result.config.startDate)} to ${DateFormat('yyyy-MM-dd').format(result.config.endDate)}');
+      csv.writeln('');
+
+      // Metrics
+      csv.writeln('Metrics');
+      csv.writeln('Total P&L,${result.metrics.totalPnl}');
+      csv.writeln('Total P&L %,${result.metrics.totalPnlPercent}');
+      csv.writeln('Win Rate,${result.metrics.winRate}');
+      csv.writeln('Sharpe Ratio,${result.metrics.sharpeRatio}');
+      csv.writeln('Max Drawdown,${result.metrics.maxDrawdown}');
+      csv.writeln('Max Drawdown %,${result.metrics.maxDrawdownPercent}');
+      csv.writeln('Total Trades,${result.metrics.totalTrades}');
+      csv.writeln('Winning Trades,${result.metrics.winningTrades}');
+      csv.writeln('Losing Trades,${result.metrics.losingTrades}');
+      csv.writeln('Profit Factor,${result.metrics.profitFactor}');
+      csv.writeln('');
+
+      // Trades
+      csv.writeln('Trades');
+      csv.writeln(
+          'Entry Time,Exit Time,Side,Entry Price,Exit Price,Quantity,P&L,P&L %');
+      for (final trade in result.trades) {
+        csv.writeln(
+            '${trade.entryTime},${trade.exitTime},${trade.side},${trade.entryPrice},${trade.exitPrice},${trade.quantity},${trade.pnl},${trade.pnlPercent}');
+      }
+
+      // Copy to clipboard
+      await Clipboard.setData(ClipboardData(text: csv.toString()));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✓ Results exported to clipboard'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Export failed: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }
