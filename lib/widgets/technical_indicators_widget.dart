@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/comprehensive_analysis.dart';
+import '../models/models.dart';
 
 /// Widget that displays technical analysis indicators
 ///
@@ -39,122 +39,129 @@ class TechnicalIndicatorsWidget extends StatelessWidget {
             const SizedBox(height: 16),
 
             // RSI
-            _IndicatorRow(
-              label: 'RSI',
-              value: technicalAnalysis.rsi.value.toStringAsFixed(2),
-              interpretation: technicalAnalysis.rsi.interpretation,
-              badge: _SignalBadge(
-                text: _getRsiSignalText(technicalAnalysis.rsi),
-                color: _getRsiColor(technicalAnalysis.rsi),
+            if (technicalAnalysis.rsi != null)
+              _IndicatorRow(
+                label: 'RSI',
+                value: technicalAnalysis.rsi!.value.toStringAsFixed(2),
+                interpretation: technicalAnalysis.rsi!.signal,
+                badge: _SignalBadge(
+                  text: _getRsiSignalText(technicalAnalysis.rsi!),
+                  color: _getRsiColor(technicalAnalysis.rsi!),
+                ),
               ),
-            ),
-            const Divider(height: 24),
+            if (technicalAnalysis.rsi != null) const Divider(height: 24),
 
             // MACD
-            _IndicatorRow(
-              label: 'MACD',
-              value: technicalAnalysis.macd.histogram.toStringAsFixed(4),
-              interpretation: 'Histogram',
-              badge: _TrendBadge(
-                trend: technicalAnalysis.macd.trend,
+            if (technicalAnalysis.macd != null)
+              _IndicatorRow(
+                label: 'MACD',
+                value: technicalAnalysis.macd!.histogram.toStringAsFixed(4),
+                interpretation: 'Histogram',
+                badge: _TrendBadge(
+                  trend: technicalAnalysis.macd!.trend,
+                ),
               ),
-            ),
-            const Divider(height: 24),
+            if (technicalAnalysis.macd != null) const Divider(height: 24),
 
             // Overall Trend
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Trend',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    _TrendBadge(
-                      trend: technicalAnalysis.trend,
-                      isLarge: true,
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'Strength',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: 120,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(
-                          begin: 0.0,
-                          end: technicalAnalysis.strength,
+            if (technicalAnalysis.overallTrend != null)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Trend',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        duration: const Duration(milliseconds: 1000),
-                        curve: Curves.easeOut,
-                        builder: (context, animValue, child) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: animValue,
-                                  minHeight: 8,
-                                  backgroundColor:
-                                      colorScheme.surfaceContainerHighest,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    _getTrendColor(
-                                      technicalAnalysis.trend,
-                                      colorScheme,
+                      ),
+                      const SizedBox(height: 4),
+                      _TrendBadge(
+                        trend: technicalAnalysis.overallTrend!,
+                        isLarge: true,
+                      ),
+                    ],
+                  ),
+                  if (technicalAnalysis.trendStrength != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'Strength',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: 120,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(
+                              begin: 0.0,
+                              end: technicalAnalysis.trendStrength!,
+                            ),
+                            duration: const Duration(milliseconds: 1000),
+                            curve: Curves.easeOut,
+                            builder: (context, animValue, child) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: animValue,
+                                      minHeight: 8,
+                                      backgroundColor:
+                                          colorScheme.surfaceContainerHighest,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        _getTrendColor(
+                                          technicalAnalysis.overallTrend!,
+                                          colorScheme,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${(animValue * 100).toStringAsFixed(0)}%',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: _getTrendColor(
-                                    technicalAnalysis.trend,
-                                    colorScheme,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${(animValue * 100).toStringAsFixed(0)}%',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: _getTrendColor(
+                                        technicalAnalysis.overallTrend!,
+                                        colorScheme,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),
     );
   }
 
-  String _getRsiSignalText(RsiData rsi) {
+  String _getRsiSignalText(RSIIndicator rsi) {
     if (rsi.isOversold) return 'Oversold';
     if (rsi.isOverbought) return 'Overbought';
     return 'Neutral';
   }
 
-  Color _getRsiColor(RsiData rsi) {
-    if (rsi.isOversold)
+  Color _getRsiColor(RSIIndicator rsi) {
+    if (rsi.isOversold) {
       return const Color(0xFF10B981); // Green (buy opportunity)
-    if (rsi.isOverbought) return const Color(0xFFEF4444); // Red (sell signal)
+    }
+    if (rsi.isOverbought) {
+      return const Color(0xFFEF4444); // Red (sell signal)
+    }
     return const Color(0xFF6B7280); // Gray (neutral)
   }
 
@@ -243,9 +250,9 @@ class _SignalBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.5), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
       ),
       child: Text(
         text,
@@ -280,9 +287,9 @@ class _TrendBadge extends StatelessWidget {
         vertical: isLarge ? 8 : 6,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(isLarge ? 20 : 16),
-        border: Border.all(color: color.withOpacity(0.5), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

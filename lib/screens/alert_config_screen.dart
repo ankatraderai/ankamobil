@@ -218,7 +218,7 @@ class _AlertConfigScreenState extends ConsumerState<AlertConfigScreen> {
                         l10n.tapAddToCreateRule,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant
-                              .withOpacity(0.7),
+                              .withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -241,11 +241,9 @@ class _AlertConfigScreenState extends ConsumerState<AlertConfigScreen> {
     switch (rule.severity) {
       case AlertSeverity.critical:
         severityColor = const Color(0xFFF44336);
-        break;
       case AlertSeverity.warning:
         severityColor = const Color(0xFFFF9800);
-        break;
-      default:
+      case AlertSeverity.info:
         severityColor = const Color(0xFF2196F3);
     }
 
@@ -375,7 +373,7 @@ class _AlertConfigScreenState extends ConsumerState<AlertConfigScreen> {
 
       await ref
           .read(alertConfiguratorProvider.notifier)
-          .configureAlerts(newConfig);
+          .configureAlerts(newConfig.toJson());
 
       if (mounted) {
         final l10n = context.l10n;

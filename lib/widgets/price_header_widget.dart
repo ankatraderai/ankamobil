@@ -11,14 +11,14 @@ import '../models/comprehensive_analysis.dart';
 /// Colors adapt based on theme and price movement (green for gains, red for losses)
 class PriceHeaderWidget extends StatelessWidget {
   /// Current price data
-  final CurrentPrice currentPrice;
+  final PriceData priceData;
 
   /// Trading symbol (e.g., "BTC/USDT")
   final String symbol;
 
   const PriceHeaderWidget({
     super.key,
-    required this.currentPrice,
+    required this.priceData,
     required this.symbol,
   });
 
@@ -26,7 +26,10 @@ class PriceHeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isPositive = currentPrice.isPositiveChange;
+
+    // Use the changePercent24h from priceData
+    final change24h = priceData.changePercent24h;
+    final isPositive = change24h >= 0;
     final changeColor = isPositive
         ? const Color(0xFF10B981) // profitGreen
         : const Color(0xFFEF4444); // lossRed
@@ -38,7 +41,7 @@ class PriceHeaderWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -76,7 +79,7 @@ class PriceHeaderWidget extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  '\$${currentPrice.current.toStringAsFixed(2)}',
+                  '\${priceData.last.toStringAsFixed(2)}',
                   style: theme.textTheme.displaySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.onSurface,
@@ -92,7 +95,7 @@ class PriceHeaderWidget extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: changeColor.withOpacity(0.1),
+                  color: changeColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
@@ -105,7 +108,7 @@ class PriceHeaderWidget extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '${isPositive ? '+' : ''}${currentPrice.change24h.toStringAsFixed(2)}%',
+                      '${isPositive ? '+' : ''}${change24h.toStringAsFixed(2)}%',
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: changeColor,
                         fontWeight: FontWeight.bold,
@@ -124,7 +127,7 @@ class PriceHeaderWidget extends StatelessWidget {
               Expanded(
                 child: _HighLowItem(
                   label: '24h High',
-                  value: currentPrice.high24h,
+                  value: priceData.high24h,
                   theme: theme,
                   colorScheme: colorScheme,
                 ),
@@ -133,7 +136,7 @@ class PriceHeaderWidget extends StatelessWidget {
               Expanded(
                 child: _HighLowItem(
                   label: '24h Low',
-                  value: currentPrice.low24h,
+                  value: priceData.low24h,
                   theme: theme,
                   colorScheme: colorScheme,
                 ),
@@ -173,7 +176,7 @@ class _HighLowItem extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '\$${value.toStringAsFixed(2)}',
+          '\${value.toStringAsFixed(2)}',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: colorScheme.onSurface,

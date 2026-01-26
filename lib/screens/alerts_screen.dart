@@ -93,7 +93,12 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen>
     return RefreshIndicator(
       onRefresh: _onRefresh,
       child: activeAlertsAsync.when(
-        data: (alerts) {
+        data: (alertsData) {
+          // Convert Map<String, dynamic> to Alert objects
+          final alerts = (alertsData as List<dynamic>)
+              .map((data) => Alert.fromJson(data as Map<String, dynamic>))
+              .toList();
+
           if (alerts.isEmpty) {
             return _buildEmptyState(
               icon: Icons.check_circle_outline,
@@ -104,9 +109,13 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen>
 
           // Sort by severity: critical > warning > info
           final sortedAlerts = [...alerts]..sort((a, b) {
-              final severityOrder = {'critical': 3, 'warning': 2, 'info': 1};
-              final aSeverity = severityOrder[a.severity.value] ?? 0;
-              final bSeverity = severityOrder[b.severity.value] ?? 0;
+              final severityOrder = {
+                AlertSeverity.critical: 3,
+                AlertSeverity.warning: 2,
+                AlertSeverity.info: 1
+              };
+              final aSeverity = severityOrder[a.severity] ?? 0;
+              final bSeverity = severityOrder[b.severity] ?? 0;
               return bSeverity.compareTo(aSeverity);
             });
 
@@ -131,7 +140,12 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen>
     return RefreshIndicator(
       onRefresh: _onRefresh,
       child: historyAsync.when(
-        data: (alerts) {
+        data: (alertsData) {
+          // Convert Map<String, dynamic> to Alert objects
+          final alerts = (alertsData as List<dynamic>)
+              .map((data) => Alert.fromJson(data as Map<String, dynamic>))
+              .toList();
+
           if (alerts.isEmpty) {
             return _buildEmptyState(
               icon: Icons.inbox_outlined,
@@ -207,16 +221,14 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen>
     // Determine severity color
     Color severityColor;
     IconData severityIcon;
-    switch (alert.severity.value) {
-      case 'critical':
+    switch (alert.severity) {
+      case AlertSeverity.critical:
         severityColor = const Color(0xFFF44336);
         severityIcon = Icons.error;
-        break;
-      case 'warning':
+      case AlertSeverity.warning:
         severityColor = const Color(0xFFFF9800);
         severityIcon = Icons.warning;
-        break;
-      default:
+      case AlertSeverity.info:
         severityColor = const Color(0xFF2196F3);
         severityIcon = Icons.info;
     }
