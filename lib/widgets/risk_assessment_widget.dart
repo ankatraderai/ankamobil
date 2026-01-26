@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuri_crypto/models/risk_assessment.dart';
 import '../models/comprehensive_analysis.dart';
 
 /// Widget that displays risk assessment information

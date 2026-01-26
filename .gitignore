@@ -76,6 +76,18 @@ site/
 scripts/tmp/
 .cache/
 
+# Development and temporary files
+*_MESSAGE.txt
+*_COMPLETE.md
+*_INTEGRATION.md
+*_FIX.md
+*_CHECKLIST.md
+BACKEND_*.md
+TEST_*.md
+FUTURES_*.md
+SCALPING_*.md
+PORTFOLIO_*.md
+
 # APK and bundles
 *.apk
 *.aab
